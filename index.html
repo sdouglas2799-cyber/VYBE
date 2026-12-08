@@ -42,7 +42,7 @@
   <div class="tabs"><button class="tab active" data-filter="all">Todas</button><button class="tab" data-filter="favorites">♡ Favoritas</button></div>
   <div id="tracks" class="cards" style="margin-top:14px"></div>
   <div id="empty" class="empty" style="margin-top:14px">Sua biblioteca ainda está vazia.<br>Toque em <b>Adicionar músicas</b> para importar arquivos MP3, M4A, WAV ou FLAC do seu dispositivo.</div>
-  <p class="notice">As músicas importadas ficam armazenadas neste dispositivo. Para usar em outro aparelho, importe os arquivos nele também.</p>
+  <p class="notice" id="storageNotice">Biblioteca offline deste dispositivo. A sincronização entre aparelhos será ativada na próxima etapa.</p>
 </div>
 <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" multiple>
 <footer class="player">
@@ -63,7 +63,24 @@ function deleteTrack(id){return new Promise((resolve,reject)=>{const r=db.transa
 function fmt(s){if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){const q=$('search').value.toLowerCase();let list=tracks.filter(t=>(filter!=='favorites'||t.favorite)&&(`${t.name} ${t.artist}`.toLowerCase().includes(q)));$('tracks').innerHTML=list.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.name)}">${safe(t.name)}</div><div class="track-artist">${safe(t.artist||'Artista desconhecido')}</div><div class="card-actions"><button class="small" data-play="${t.id}">▶ Ouvir</button><button class="small" data-fav="${t.id}">${t.favorite?'♥':'♡'}</button><button class="small" data-del="${t.id}">Excluir</button></div></article>`).join('');$('empty').classList.toggle('hidden',list.length>0);$('libraryCount').textContent=tracks.length+' música'+(tracks.length===1?'':'s');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=async()=>{let t=tracks.find(x=>x.id===b.dataset.fav);t.favorite=!t.favorite;await saveTrack(t);render()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let id=b.dataset.del;if(!confirm('Excluir esta música da biblioteca deste dispositivo?'))return;if(currentId===id){audio.pause();audio.removeAttribute('src');currentId=null;$('nowTitle').textContent='Escolha uma música';$('nowArtist').textContent='VYBE PLAYER'}await deleteTrack(id);tracks=await allTracks();render()})}
-async function importFiles(files){for(const file of files){if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;const name=file.name.replace(/\.[^.]+$/,'');await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()})}tracks=await allTracks();render();$('status').textContent='Importação concluída'}
+async function importFiles(files){
+  let imported=0;
+  try {
+    for(const file of files){
+      if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;
+      const name=file.name.replace(/\.[^.]+$/,'');
+      await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()});
+      imported++;
+    }
+    tracks=await allTracks();render();
+    $('status').textContent=imported+' música(s) importada(s)';
+    await updateStorageStatus();
+  } catch(err) {
+    $('status').textContent='Falha ao salvar. Verifique o espaço disponível.';
+    alert('Não foi possível salvar todas as músicas. Confira o espaço livre do aparelho e tente novamente. Os arquivos já salvos foram mantidos.');
+    tracks=await allTracks();render();
+  }
+}
 async function play(id){const t=tracks.find(x=>x.id===id);if(!t)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(t.file);currentId=id;audio.src=currentUrl;audio.play().catch(()=>{$('status').textContent='Toque em reproduzir'});$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Reproduzindo';$('toggle').textContent='Ⅱ'}
 function step(dir){if(!tracks.length)return;let i=tracks.findIndex(t=>t.id===currentId);i=(i+dir+tracks.length)%tracks.length;play(tracks[i].id)}
 $('addButton').onclick=$('addHero').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};$('search').oninput=render;
@@ -71,6 +88,33 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.fil
 $('toggle').onclick=()=>{if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);audio.onended=()=>step(1);audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
 $('seek').onclick=e=>{if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration}};
-(async()=>{try{db=await openDB();tracks=await allTracks();render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
+async function updateStorageStatus(){
+  let persistent=false, estimate=null;
+  try {
+    if(navigator.storage?.persist) persistent=await navigator.storage.persist();
+    if(navigator.storage?.estimate) estimate=await navigator.storage.estimate();
+  } catch(e) {}
+  const msg = persistent
+    ? 'Armazenamento protegido contra limpeza automática quando o navegador permite.'
+    : 'Armazenamento offline ativo. O navegador pode limpar dados; mantenha cópias dos arquivos originais.';
+  $('storageNotice').textContent='Biblioteca offline deste dispositivo. '+msg+' Sincronização entre aparelhos será ativada na próxima etapa.';
+  if(estimate?.quota && estimate?.usage){
+    const used=(estimate.usage/1024/1024).toFixed(0);
+    const total=(estimate.quota/1024/1024).toFixed(0);
+    $('storageNotice').title='Uso aproximado: '+used+' MB de '+total+' MB disponíveis ao site.';
+  }
+}
+(async()=>{
+  try{
+    db=await openDB();
+    tracks=await allTracks();
+    render();
+    await updateStorageStatus();
+    if('serviceWorker'in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }catch(e){
+    $('status').textContent='Armazenamento indisponível neste navegador';
+    $('storageNotice').textContent='Não foi possível abrir a biblioteca local neste navegador.';
+  }
+})();
 </script>
 </body></html>

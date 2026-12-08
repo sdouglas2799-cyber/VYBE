@@ -1,24 +1,28 @@
-VYBE — primeira versão (MVP)
+VYBE — atualização 1: proteção do armazenamento offline
 
-O que já funciona:
-- Interface responsiva para celular e computador.
-- Importação de arquivos de áudio do dispositivo.
-- Biblioteca local persistente no navegador (IndexedDB).
-- Pesquisa por música.
-- Favoritos.
-- Reprodução, pausa, próxima/anterior e barra de progresso.
-- Cache básico do aplicativo para abrir offline após a primeira visita.
+O que foi preservado:
+- Interface preta e roxa, responsiva.
+- Importação e reprodução de músicas locais.
+- Pesquisa, favoritos, exclusão e controles do player.
+- Banco IndexedDB existente (sem apagar a biblioteca já gravada).
+
+Melhorias:
+- O aplicativo solicita ao navegador armazenamento persistente quando disponível.
+- Exibe um aviso sobre a proteção/limitações do armazenamento.
+- Trata falhas de importação e informa quando não foi possível salvar.
+- Cache do aplicativo atualizado para a versão 2.
+
+IMPORTANTE — sincronização em nuvem:
+Esta atualização ainda não sincroniza músicas entre aparelhos. O próximo passo é configurar um projeto Supabase (autenticação, banco e armazenamento privado) e integrar credenciais públicas do projeto com políticas de segurança. Não coloque uma chave service_role no aplicativo.
 
 Como testar:
-1. Hospede a pasta VYBE em um endereço HTTPS (por exemplo, GitHub Pages).
-2. Abra o endereço no iPhone, Android ou computador.
-3. Importe músicas que você tenha direito de usar.
-4. No iPhone: Safari > Compartilhar > Adicionar à Tela de Início.
-   No Android/desktop: use a opção Instalar aplicativo, quando disponível.
+1. Publique o conteúdo da pasta VYBE em HTTPS.
+2. Abra o VYBE, importe algumas músicas e feche o aplicativo.
+3. Abra novamente e confirme se a biblioteca continua aparecendo.
+4. Teste também sem internet, depois de abrir o aplicativo online pelo menos uma vez.
 
-Importante:
-- Para instalar como PWA e usar o service worker, é necessário HTTPS (ou localhost).
-- As músicas são guardadas apenas no dispositivo em que foram importadas; não há sincronização entre aparelhos nesta primeira versão.
-- A reprodução em segundo plano depende do navegador e do sistema operacional.
-- Esta versão não inclui catálogo comercial nem streaming de terceiros.
-- O armazenamento do navegador pode ser apagado pelo sistema; mantenha cópias dos arquivos originais.
+Limitações:
+- O navegador/sistema pode remover dados locais em algumas situações; persist() é uma solicitação, não uma garantia absoluta, especialmente em dispositivos móveis.
+- Cada aparelho ainda mantém sua própria cópia local.
+- Para ouvir em outro aparelho, a sincronização em nuvem será necessária.
+- Envie/sincronize somente músicas que você tenha direito de armazenar e distribuir.

@@ -1,0 +1,24 @@
+VYBE — primeira versão (MVP)
+
+O que já funciona:
+- Interface responsiva para celular e computador.
+- Importação de arquivos de áudio do dispositivo.
+- Biblioteca local persistente no navegador (IndexedDB).
+- Pesquisa por música.
+- Favoritos.
+- Reprodução, pausa, próxima/anterior e barra de progresso.
+- Cache básico do aplicativo para abrir offline após a primeira visita.
+
+Como testar:
+1. Hospede a pasta VYBE em um endereço HTTPS (por exemplo, GitHub Pages).
+2. Abra o endereço no iPhone, Android ou computador.
+3. Importe músicas que você tenha direito de usar.
+4. No iPhone: Safari > Compartilhar > Adicionar à Tela de Início.
+   No Android/desktop: use a opção Instalar aplicativo, quando disponível.
+
+Importante:
+- Para instalar como PWA e usar o service worker, é necessário HTTPS (ou localhost).
+- As músicas são guardadas apenas no dispositivo em que foram importadas; não há sincronização entre aparelhos nesta primeira versão.
+- A reprodução em segundo plano depende do navegador e do sistema operacional.
+- Esta versão não inclui catálogo comercial nem streaming de terceiros.
+- O armazenamento do navegador pode ser apagado pelo sistema; mantenha cópias dos arquivos originais.

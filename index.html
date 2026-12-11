@@ -24,6 +24,7 @@
     .player{position:fixed;bottom:0;left:0;right:0;background:#171220ee;backdrop-filter:blur(18px);border-top:1px solid #3a2b4d;padding:12px max(18px,calc((100vw - 1060px)/2));z-index:5}
     .player-inner{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:15px}.now{display:flex;align-items:center;gap:11px;min-width:0}.mini-cover{width:45px;height:45px;border-radius:10px;background:linear-gradient(135deg,#a66aff,#382054);display:grid;place-items:center;flex:none}.mini-cover svg{width:23px}.now-info{min-width:0}.now-info strong,.now-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-info small{color:var(--muted);margin-top:3px}.controls{display:flex;justify-content:center;align-items:center;gap:17px}.control{background:transparent;color:#ddd;font-size:19px;padding:5px}.play{width:42px;height:42px;border-radius:50%;background:#a970ff;color:#160d22;font-weight:900;font-size:18px}.progress{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-top:6px}.bar{height:4px;background:#493b58;border-radius:5px;flex:1;overflow:hidden;cursor:pointer}.bar-fill{height:100%;width:0;background:#b77cff}.right-controls{text-align:right;color:var(--muted);font-size:12px}
     .hidden{display:none!important} #fileInput{display:none}.notice{color:#c9b5e2;font-size:12px;margin-top:10px}
+    .admin-open{background:#211a2e;border:1px solid #493260;border-radius:30px;padding:8px 12px;color:#d9c8f5;font-size:12px}.overlay{position:fixed;inset:0;background:#09070ddd;backdrop-filter:blur(12px);z-index:20;display:grid;place-items:center;padding:18px}.dialog{width:min(440px,100%);background:#1a1525;border:1px solid #493260;border-radius:20px;padding:23px;box-shadow:0 20px 80px #0009}.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}.dialog input{width:100%;margin:7px 0;padding:12px;background:#100d18;border:1px solid #493260;border-radius:10px;color:white}.dialog-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.dialog-actions button{padding:10px 14px;border-radius:10px;background:#30253f}.dialog-actions .primary{background:linear-gradient(135deg,#b77cff,#783be0)}.danger{background:#54243c!important}.admin-status{font-size:12px;color:#c9b5e2;min-height:18px;margin-top:10px}
     @media(max-width:650px){.app{padding:17px 15px 145px}.hero{padding:21px}.hero-art{width:82px;height:82px;border-radius:22px}.hero-art svg{width:45px}.player-inner{grid-template-columns:1fr auto;gap:8px}.controls{grid-column:2;grid-row:1}.right-controls{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:22px}}
   </style>
 </head>
@@ -31,7 +32,7 @@
 <div class="app">
   <header class="top">
     <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><path d="M4 15V9m5 10V5m5 14V5m5 10V9"/></svg></div>VYBE</div>
-    <span class="pill" id="libraryCount">0 músicas</span>
+    <div style="display:flex;align-items:center;gap:9px"><span class="pill" id="libraryCount">0 músicas</span><button class="admin-open" id="adminOpen">Administração</button></div>
   </header>
   <section class="hero">
     <div><div class="sub" style="margin-bottom:9px">SEU SOM. SEU MOMENTO.</div><h1>Sua música.<br><span style="color:#bd91ff">Do seu jeito.</span></h1><p>Adicione suas músicas e leve sua biblioteca com você.</p><button class="primary" id="addHero">＋ Adicionar músicas</button></div>
@@ -42,9 +43,11 @@
   <div class="tabs"><button class="tab active" data-filter="all">Todas</button><button class="tab" data-filter="favorites">♡ Favoritas</button></div>
   <div id="tracks" class="cards" style="margin-top:14px"></div>
   <div id="empty" class="empty" style="margin-top:14px">Sua biblioteca ainda está vazia.<br>Toque em <b>Adicionar músicas</b> para importar arquivos MP3, M4A, WAV ou FLAC do seu dispositivo.</div>
-  <p class="notice" id="storageNotice">Biblioteca offline deste dispositivo. A sincronização entre aparelhos será ativada na próxima etapa.</p>
+  <p class="notice">As músicas importadas ficam armazenadas neste dispositivo. Para usar em outro aparelho, importe os arquivos nele também.</p>
 </div>
 <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" multiple>
+<div class="overlay hidden" id="adminOverlay"><section class="dialog"><h2>Administração VYBE</h2><p>Entre com a conta de administrador cadastrada no Supabase. Os ouvintes não precisam fazer login.</p><div id="adminLogin"><input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do administrador"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha"><div class="dialog-actions"><button class="primary" id="adminLoginBtn">Entrar</button><button id="adminClose">Fechar</button></div></div><div id="adminControls" class="hidden"><p id="adminCurrent">Status do aplicativo</p><div class="dialog-actions"><button class="primary" id="unblockBtn">Liberar VYBE</button><button class="danger" id="blockBtn">Bloquear VYBE</button><button id="adminLogout">Sair</button><button id="adminClose2">Fechar</button></div></div><div class="admin-status" id="adminMessage" role="status"></div></section></div>
+<div class="overlay hidden" id="blockedOverlay"><section class="dialog" style="text-align:center"><div style="font-size:38px">🔒</div><h2>VYBE temporariamente bloqueado</h2><p>O acesso ao aplicativo foi suspenso pelo administrador. Tente novamente mais tarde.</p><div class="dialog-actions" style="justify-content:center"><button class="primary" id="retryAccess">Verificar novamente</button></div></section></div>
 <footer class="player">
   <div class="player-inner">
     <div class="now"><div class="mini-cover"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 15V9m5 10V5m5 14V5m5 10V9"/></svg></div><div class="now-info"><strong id="nowTitle">Escolha uma música</strong><small id="nowArtist">VYBE PLAYER</small></div></div>
@@ -56,6 +59,51 @@
 <script>
 const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], currentId=null, currentUrl=null, filter='all';
 const $=id=>document.getElementById(id), audio=$('audio');
+// Conexão pública do projeto Supabase. Nunca coloque aqui uma chave service_role/secret.
+const SUPABASE_URL='https://eymprezagcmbbtbrxlty.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_thv2XJAtGniBk4arb-j-YQ_io49D-V7';
+const ACCESS_CACHE='vybe-access-state';
+let appAllowed=null, adminSession=null, accessTimer=null;
+async function supabaseRequest(path, options={}){
+  const headers={apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json',...(options.headers||{})};
+  const response=await fetch(SUPABASE_URL+path,{...options,headers});
+  const raw=await response.text(); let data=null; try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!response.ok) throw new Error(data?.message||data?.msg||data?.error_description||`Erro Supabase (${response.status})`);
+  return data;
+}
+async function fetchAccessStatus(){
+  const result=await supabaseRequest('/rest/v1/rpc/verificar_vybe',{method:'POST',body:'{}'});
+  const allowed=typeof result==='boolean'?result:(Array.isArray(result)?Boolean(result[0]):Boolean(result));
+  appAllowed=allowed; localStorage.setItem(ACCESS_CACHE,JSON.stringify({allowed,checkedAt:Date.now()}));
+  applyAccessState(); return allowed;
+}
+function applyAccessState(){
+  const blocked=$('blockedOverlay');
+  if(appAllowed===false){blocked.classList.remove('hidden');$('addButton').disabled=true;$('addHero').disabled=true;$('toggle').disabled=true;audio.pause();}
+  else if(appAllowed===true){blocked.classList.add('hidden');$('addButton').disabled=false;$('addHero').disabled=false;$('toggle').disabled=false;}
+  else {blocked.classList.remove('hidden');$('blockedOverlay').querySelector('h2').textContent='Conecte-se para validar o acesso';$('blockedOverlay').querySelector('p').textContent='Na primeira abertura, o VYBE precisa consultar o servidor. Conecte-se à internet e tente novamente.';}
+}
+async function validateAccess(){
+  if(!navigator.onLine){const cached=JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null');appAllowed=cached?cached.allowed:null;applyAccessState();return appAllowed===true;}
+  try{return await fetchAccessStatus()}catch(e){const cached=JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null');appAllowed=cached?cached.allowed:null;applyAccessState();$('status').textContent='Não foi possível validar no servidor';return appAllowed===true;}
+}
+async function adminLogin(){
+  const email=$('adminEmail').value.trim(),password=$('adminPassword').value;
+  if(!email||!password){$('adminMessage').textContent='Informe e-mail e senha.';return}
+  $('adminMessage').textContent='Entrando...';
+  try{adminSession=await supabaseRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});sessionStorage.setItem('vybe-admin-token',adminSession.access_token);$('adminLogin').classList.add('hidden');$('adminControls').classList.remove('hidden');await refreshAdminStatus();}
+  catch(e){$('adminMessage').textContent='Não foi possível entrar: '+e.message;}
+}
+async function adminRpc(active){
+  if(!adminSession?.access_token)throw new Error('Entre novamente como administrador.');
+  await supabaseRequest('/rest/v1/rpc/definir_status_vybe',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token},body:JSON.stringify({p_ativo:active})});
+  await fetchAccessStatus();await refreshAdminStatus();$('adminMessage').textContent=active?'VYBE liberado com sucesso.':'VYBE bloqueado com sucesso.';
+}
+async function refreshAdminStatus(){
+  const allowed=await fetchAccessStatus();$('adminCurrent').textContent='Status atual: '+(allowed?'LIBERADO':'BLOQUEADO');
+}
+function openAdmin(){ $('adminOverlay').classList.remove('hidden');$('adminMessage').textContent=''; }
+
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function allTracks(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function saveTrack(t){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(t);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
@@ -63,58 +111,16 @@ function deleteTrack(id){return new Promise((resolve,reject)=>{const r=db.transa
 function fmt(s){if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){const q=$('search').value.toLowerCase();let list=tracks.filter(t=>(filter!=='favorites'||t.favorite)&&(`${t.name} ${t.artist}`.toLowerCase().includes(q)));$('tracks').innerHTML=list.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.name)}">${safe(t.name)}</div><div class="track-artist">${safe(t.artist||'Artista desconhecido')}</div><div class="card-actions"><button class="small" data-play="${t.id}">▶ Ouvir</button><button class="small" data-fav="${t.id}">${t.favorite?'♥':'♡'}</button><button class="small" data-del="${t.id}">Excluir</button></div></article>`).join('');$('empty').classList.toggle('hidden',list.length>0);$('libraryCount').textContent=tracks.length+' música'+(tracks.length===1?'':'s');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=async()=>{let t=tracks.find(x=>x.id===b.dataset.fav);t.favorite=!t.favorite;await saveTrack(t);render()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let id=b.dataset.del;if(!confirm('Excluir esta música da biblioteca deste dispositivo?'))return;if(currentId===id){audio.pause();audio.removeAttribute('src');currentId=null;$('nowTitle').textContent='Escolha uma música';$('nowArtist').textContent='VYBE PLAYER'}await deleteTrack(id);tracks=await allTracks();render()})}
-async function importFiles(files){
-  let imported=0;
-  try {
-    for(const file of files){
-      if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;
-      const name=file.name.replace(/\.[^.]+$/,'');
-      await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()});
-      imported++;
-    }
-    tracks=await allTracks();render();
-    $('status').textContent=imported+' música(s) importada(s)';
-    await updateStorageStatus();
-  } catch(err) {
-    $('status').textContent='Falha ao salvar. Verifique o espaço disponível.';
-    alert('Não foi possível salvar todas as músicas. Confira o espaço livre do aparelho e tente novamente. Os arquivos já salvos foram mantidos.');
-    tracks=await allTracks();render();
-  }
-}
-async function play(id){const t=tracks.find(x=>x.id===id);if(!t)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(t.file);currentId=id;audio.src=currentUrl;audio.play().catch(()=>{$('status').textContent='Toque em reproduzir'});$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Reproduzindo';$('toggle').textContent='Ⅱ'}
+async function importFiles(files){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}for(const file of files){if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;const name=file.name.replace(/\.[^.]+$/,'');await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()})}tracks=await allTracks();render();$('status').textContent='Importação concluída'}
+async function play(id){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}const t=tracks.find(x=>x.id===id);if(!t)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(t.file);currentId=id;audio.src=currentUrl;audio.play().catch(()=>{$('status').textContent='Toque em reproduzir'});$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Reproduzindo';$('toggle').textContent='Ⅱ'}
 function step(dir){if(!tracks.length)return;let i=tracks.findIndex(t=>t.id===currentId);i=(i+dir+tracks.length)%tracks.length;play(tracks[i].id)}
 $('addButton').onclick=$('addHero').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};$('search').oninput=render;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('toggle').onclick=()=>{if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};
+$('toggle').onclick=()=>{if(appAllowed!==true)return;if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);audio.onended=()=>step(1);audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
 $('seek').onclick=e=>{if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration}};
-async function updateStorageStatus(){
-  let persistent=false, estimate=null;
-  try {
-    if(navigator.storage?.persist) persistent=await navigator.storage.persist();
-    if(navigator.storage?.estimate) estimate=await navigator.storage.estimate();
-  } catch(e) {}
-  const msg = persistent
-    ? 'Armazenamento protegido contra limpeza automática quando o navegador permite.'
-    : 'Armazenamento offline ativo. O navegador pode limpar dados; mantenha cópias dos arquivos originais.';
-  $('storageNotice').textContent='Biblioteca offline deste dispositivo. '+msg+' Sincronização entre aparelhos será ativada na próxima etapa.';
-  if(estimate?.quota && estimate?.usage){
-    const used=(estimate.usage/1024/1024).toFixed(0);
-    const total=(estimate.quota/1024/1024).toFixed(0);
-    $('storageNotice').title='Uso aproximado: '+used+' MB de '+total+' MB disponíveis ao site.';
-  }
-}
-(async()=>{
-  try{
-    db=await openDB();
-    tracks=await allTracks();
-    render();
-    await updateStorageStatus();
-    if('serviceWorker'in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  }catch(e){
-    $('status').textContent='Armazenamento indisponível neste navegador';
-    $('storageNotice').textContent='Não foi possível abrir a biblioteca local neste navegador.';
-  }
-})();
+$('adminOpen').onclick=openAdmin;$('adminClose').onclick=$('adminClose2').onclick=()=>$('adminOverlay').classList.add('hidden');$('adminLoginBtn').onclick=adminLogin;$('blockBtn').onclick=()=>adminRpc(false).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('unblockBtn').onclick=()=>adminRpc(true).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('adminLogout').onclick=()=>{adminSession=null;sessionStorage.removeItem('vybe-admin-token');$('adminControls').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPassword').value='';$('adminMessage').textContent='Sessão encerrada.'};$('retryAccess').onclick=()=>validateAccess();
+window.addEventListener('online',validateAccess);document.addEventListener('visibilitychange',()=>{if(!document.hidden)validateAccess()});
+(async()=>{try{db=await openDB();tracks=await allTracks();render();if('storage'in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});await validateAccess();accessTimer=setInterval(validateAccess,60000);}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
 </script>
 </body></html>

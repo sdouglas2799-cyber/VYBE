@@ -89,8 +89,9 @@ function applyAccessState(){
   else {blocked.classList.remove('hidden');$('blockedOverlay').querySelector('h2').textContent='Conecte-se para validar o acesso';$('blockedOverlay').querySelector('p').textContent='Na primeira abertura, o VYBE precisa consultar o servidor. Conecte-se à internet e tente novamente.';}
 }
 async function validateAccess(){
-  if(!navigator.onLine){const cached=JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null');appAllowed=cached?cached.allowed:null;applyAccessState();return appAllowed===true;}
-  try{return await fetchAccessStatus()}catch(e){const cached=JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null');appAllowed=cached?cached.allowed:null;applyAccessState();$('status').textContent='Não foi possível validar no servidor';return appAllowed===true;}
+  const readCachedAccess=()=>{try{return JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null')}catch{return null}};
+  if(!navigator.onLine){const cached=readCachedAccess();appAllowed=cached&&typeof cached.allowed==='boolean'?cached.allowed:null;applyAccessState();return appAllowed===true;}
+  try{return await fetchAccessStatus()}catch(e){const cached=readCachedAccess();appAllowed=cached&&typeof cached.allowed==='boolean'?cached.allowed:null;applyAccessState();$('status').textContent='Sem validação no servidor; usando a última autorização salva.';return appAllowed===true;}
 }
 async function adminLogin(){
   const email=$('adminEmail').value.trim(),password=$('adminPassword').value;
@@ -187,7 +188,26 @@ async function uploadCloudMusic(){
   finally{$('uploadCloudBtn').disabled=false}
 }
 async function importFiles(files){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}for(const file of files){if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;const name=file.name.replace(/\.[^.]+$/,'');await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()})}tracks=await allTracks();render();$('status').textContent='Importação concluída'}
-async function play(id){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}const t=tracks.find(x=>x.id===id);if(!t)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(t.file);currentId=id;audio.src=currentUrl;audio.play().catch(()=>{$('status').textContent='Toque em reproduzir'});$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Reproduzindo';$('toggle').textContent='Ⅱ'}
+async function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('Não foi possível ler o áudio salvo.'));reader.readAsDataURL(blob)})}
+async function play(id){
+  if(appAllowed!==true){$('status').textContent='Acesso não liberado. Conecte-se à internet para validar o acesso.';return}
+  const t=tracks.find(x=>x.id===id);if(!t)return;
+  try{
+    if(!t.file || typeof t.file.size!=='number' || t.file.size===0)throw new Error('O arquivo de áudio não está salvo corretamente neste aparelho. Baixe ou importe a música novamente com internet.');
+    if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
+    audio.pause();audio.removeAttribute('src');audio.load();
+    currentId=id;$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Preparando áudio salvo neste aparelho...';
+    const mime=t.file.type || (String(t.name).toLowerCase().endsWith('.m4a')?'audio/mp4':'audio/mpeg');
+    const playableBlob=t.file.type?t.file:new Blob([t.file],{type:mime});
+    currentUrl=URL.createObjectURL(playableBlob);audio.src=currentUrl;audio.load();
+    try{await audio.play();}
+    catch(firstError){
+      // Fallback para WebKit no iPhone/Edge quando a URL blob do IndexedDB falha.
+      const dataUrl=await blobToDataUrl(playableBlob);audio.src=dataUrl;audio.load();await audio.play();
+    }
+    $('status').textContent='Reproduzindo música salva neste aparelho';$('toggle').textContent='Ⅱ';
+  }catch(e){$('status').textContent='Falha ao reproduzir offline: '+(e?.message||'formato de áudio não suportado');$('toggle').textContent='▶';}
+}
 function step(dir){if(!tracks.length)return;let i=tracks.findIndex(t=>t.id===currentId);i=(i+dir+tracks.length)%tracks.length;play(tracks[i].id)}
 $('addButton').onclick=$('addHero').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};$('search').oninput=render;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});

@@ -1,28 +1,41 @@
-VYBE — atualização 1: proteção do armazenamento offline
+VYBE — versão com biblioteca na nuvem e músicas offline
 
 O que foi preservado:
-- Interface preta e roxa, responsiva.
-- Importação e reprodução de músicas locais.
-- Pesquisa, favoritos, exclusão e controles do player.
-- Banco IndexedDB existente (sem apagar a biblioteca já gravada).
+- Interface responsiva para celular e computador.
+- Importação e reprodução de arquivos de áudio do dispositivo.
+- Biblioteca local persistente no navegador (IndexedDB).
+- Pesquisa, favoritos, reprodução, pausa, próxima/anterior e barra de progresso.
+- Controle administrativo de bloquear/liberar pelo Supabase.
 
-Melhorias:
-- O aplicativo solicita ao navegador armazenamento persistente quando disponível.
-- Exibe um aviso sobre a proteção/limitações do armazenamento.
-- Trata falhas de importação e informa quando não foi possível salvar.
-- Cache do aplicativo atualizado para a versão 2.
+Novo nesta versão:
+- Catálogo compartilhado de músicas carregado da tabela public.vybe_musicas.
+- Reprodução online por link temporário gerado pela Edge Function vybe-musica-url.
+- Botão “Baixar” para salvar uma música da nuvem no dispositivo e ouvir offline.
+- Área de Administração para enviar arquivos ao bucket privado Musicas e cadastrar no catálogo.
+- Atualização do cache do aplicativo para a nova versão.
 
-IMPORTANTE — sincronização em nuvem:
-Esta atualização ainda não sincroniza músicas entre aparelhos. O próximo passo é configurar um projeto Supabase (autenticação, banco e armazenamento privado) e integrar credenciais públicas do projeto com políticas de segurança. Não coloque uma chave service_role no aplicativo.
+Configuração já esperada no Supabase:
+- Projeto: https://eymprezagcmbbtbrxlty.supabase.co
+- Bucket Musicas privado.
+- Tabela public.vybe_musicas com colunas id, titulo, artista, storage_path, ativo e criado_em.
+- RLS e políticas já configuradas para leitura pública do catálogo e envio/cadastro pelo administrador.
+- Edge Function vybe-musica-url publicada e testada.
+- Funções verificar_vybe() e definir_status_vybe(boolean) configuradas.
+- No aplicativo existe somente a chave Publishable. Nunca inserir service_role/secret no frontend.
 
 Como testar:
-1. Publique o conteúdo da pasta VYBE em HTTPS.
-2. Abra o VYBE, importe algumas músicas e feche o aplicativo.
-3. Abra novamente e confirme se a biblioteca continua aparecendo.
-4. Teste também sem internet, depois de abrir o aplicativo online pelo menos uma vez.
+1. Publique os arquivos desta pasta no GitHub Pages, substituindo os arquivos atuais.
+2. Abra o VYBE com internet e aguarde o catálogo carregar.
+3. Para enviar música: Administração > entrar como administrador > Adicionar música à nuvem.
+4. Para ouvir online, use “Ouvir” na Biblioteca VYBE.
+5. Para ouvir sem internet, use “Baixar”. A música ficará na seção “Sua biblioteca offline” deste aparelho.
+6. Em outro aparelho, abra o VYBE com internet e baixe novamente as músicas desejadas.
 
-Limitações:
-- O navegador/sistema pode remover dados locais em algumas situações; persist() é uma solicitação, não uma garantia absoluta, especialmente em dispositivos móveis.
-- Cada aparelho ainda mantém sua própria cópia local.
-- Para ouvir em outro aparelho, a sincronização em nuvem será necessária.
-- Envie/sincronize somente músicas que você tenha direito de armazenar e distribuir.
+Observações:
+- Os arquivos na nuvem ficam no bucket privado. O aplicativo recebe um link temporário para tocar a música.
+- O link temporário expira após uma hora; ao tocar novamente, o aplicativo solicita outro link.
+- As músicas baixadas ficam armazenadas no dispositivo, ocupam espaço e podem ser removidas da biblioteca offline.
+- A biblioteca online é compartilhada; os downloads offline são individuais por aparelho.
+- O bloqueio remoto é verificado periodicamente e quando o app volta a ficar visível/conectado. Um aparelho totalmente offline não recebe o bloqueio em tempo real.
+- O controle no cliente não impede adulteração por usuários tecnicamente avançados.
+- Use somente músicas que você tenha autorização/licença para armazenar e distribuir.

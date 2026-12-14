@@ -39,25 +39,30 @@
     <div class="hero-art"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round"><path d="M4 15V9m5 10V5m5 14V5m5 10V9"/></svg></div>
   </section>
   <div class="tools"><input id="search" class="search" placeholder="⌕  Buscar música ou artista..."><button class="pill" id="addButton">＋ Adicionar</button></div>
-  <div class="section-head"><h2>Sua biblioteca</h2><span id="libraryHint">Arquivos deste dispositivo</span></div>
+  <div class="section-head"><h2>Biblioteca VYBE</h2><span id="cloudStatus">Carregando catálogo...</span></div>
+  <div id="cloudTracks" class="cards" style="margin-top:14px"></div>
+  <div id="cloudEmpty" class="empty hidden" style="margin-top:14px">Nenhuma música disponível na nuvem no momento.</div>
+  <div class="section-head"><h2>Sua biblioteca offline</h2><span id="libraryHint">Músicas salvas neste dispositivo</span></div>
   <div class="tabs"><button class="tab active" data-filter="all">Todas</button><button class="tab" data-filter="favorites">♡ Favoritas</button></div>
   <div id="tracks" class="cards" style="margin-top:14px"></div>
   <div id="empty" class="empty" style="margin-top:14px">Sua biblioteca ainda está vazia.<br>Toque em <b>Adicionar músicas</b> para importar arquivos MP3, M4A, WAV ou FLAC do seu dispositivo.</div>
-  <p class="notice">As músicas importadas ficam armazenadas neste dispositivo. Para usar em outro aparelho, importe os arquivos nele também.</p>
+  <p class="notice">As músicas da Biblioteca VYBE podem ser ouvidas pela internet e baixadas para uso offline. As músicas importadas manualmente continuam salvas apenas neste dispositivo.</p>
 </div>
 <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" multiple>
-<div class="overlay hidden" id="adminOverlay"><section class="dialog"><h2>Administração VYBE</h2><p>Entre com a conta de administrador cadastrada no Supabase. Os ouvintes não precisam fazer login.</p><div id="adminLogin"><input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do administrador"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha"><div class="dialog-actions"><button class="primary" id="adminLoginBtn">Entrar</button><button id="adminClose">Fechar</button></div></div><div id="adminControls" class="hidden"><p id="adminCurrent">Status do aplicativo</p><div class="dialog-actions"><button class="primary" id="unblockBtn">Liberar VYBE</button><button class="danger" id="blockBtn">Bloquear VYBE</button><button id="adminLogout">Sair</button><button id="adminClose2">Fechar</button></div></div><div class="admin-status" id="adminMessage" role="status"></div></section></div>
+<div class="overlay hidden" id="adminOverlay"><section class="dialog"><h2>Administração VYBE</h2><p>Entre com a conta de administrador cadastrada no Supabase. Os ouvintes não precisam fazer login.</p><div id="adminLogin"><input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do administrador"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha"><div class="dialog-actions"><button class="primary" id="adminLoginBtn">Entrar</button><button id="adminClose">Fechar</button></div></div><div id="adminControls" class="hidden"><p id="adminCurrent">Status do aplicativo</p><div class="dialog-actions"><button class="primary" id="unblockBtn">Liberar VYBE</button><button class="danger" id="blockBtn">Bloquear VYBE</button></div>
+<div style="border-top:1px solid #49385e;margin-top:18px;padding-top:14px"><h3 style="margin:0 0 8px">Adicionar música à nuvem</h3><input id="cloudTitle" placeholder="Nome da música" style="width:100%;margin:5px 0;padding:11px;border-radius:10px"><input id="cloudArtist" placeholder="Artista (opcional)" style="width:100%;margin:5px 0;padding:11px;border-radius:10px"><input id="cloudFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg" style="width:100%;margin:8px 0"><button class="primary" id="uploadCloudBtn">Enviar para biblioteca VYBE</button><p class="notice">O envio fica disponível somente para o administrador.</p></div>
+<div class="dialog-actions"><button id="adminLogout">Sair</button><button id="adminClose2">Fechar</button></div></div><div class="admin-status" id="adminMessage" role="status"></div></section></div>
 <div class="overlay hidden" id="blockedOverlay"><section class="dialog" style="text-align:center"><div style="font-size:38px">🔒</div><h2>VYBE temporariamente bloqueado</h2><p>O acesso ao aplicativo foi suspenso pelo administrador. Tente novamente mais tarde.</p><div class="dialog-actions" style="justify-content:center"><button class="primary" id="retryAccess">Verificar novamente</button></div></section></div>
 <footer class="player">
   <div class="player-inner">
     <div class="now"><div class="mini-cover"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 15V9m5 10V5m5 14V5m5 10V9"/></svg></div><div class="now-info"><strong id="nowTitle">Escolha uma música</strong><small id="nowArtist">VYBE PLAYER</small></div></div>
     <div><div class="controls"><button class="control" id="prev" aria-label="Anterior">|◀</button><button class="play" id="toggle" aria-label="Reproduzir">▶</button><button class="control" id="next" aria-label="Próxima">▶|</button></div><div class="progress"><span id="currentTime">0:00</span><div class="bar" id="seek"><div class="bar-fill" id="barFill"></div></div><span id="duration">0:00</span></div></div>
-    <div class="right-controls">♪ Reprodução local<br><span id="status">Pronto para tocar</span></div>
+    <div class="right-controls">♪ Reprodução VYBE<br><span id="status">Pronto para tocar</span></div>
   </div>
 </footer>
 <audio id="audio" preload="metadata"></audio>
 <script>
-const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], currentId=null, currentUrl=null, filter='all';
+const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all';
 const $=id=>document.getElementById(id), audio=$('audio');
 // Conexão pública do projeto Supabase. Nunca coloque aqui uma chave service_role/secret.
 const SUPABASE_URL='https://eymprezagcmbbtbrxlty.supabase.co';
@@ -110,7 +115,77 @@ function saveTrack(t){return new Promise((resolve,reject)=>{const r=db.transacti
 function deleteTrack(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
 function fmt(s){if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){const q=$('search').value.toLowerCase();let list=tracks.filter(t=>(filter!=='favorites'||t.favorite)&&(`${t.name} ${t.artist}`.toLowerCase().includes(q)));$('tracks').innerHTML=list.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.name)}">${safe(t.name)}</div><div class="track-artist">${safe(t.artist||'Artista desconhecido')}</div><div class="card-actions"><button class="small" data-play="${t.id}">▶ Ouvir</button><button class="small" data-fav="${t.id}">${t.favorite?'♥':'♡'}</button><button class="small" data-del="${t.id}">Excluir</button></div></article>`).join('');$('empty').classList.toggle('hidden',list.length>0);$('libraryCount').textContent=tracks.length+' música'+(tracks.length===1?'':'s');document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=async()=>{let t=tracks.find(x=>x.id===b.dataset.fav);t.favorite=!t.favorite;await saveTrack(t);render()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let id=b.dataset.del;if(!confirm('Excluir esta música da biblioteca deste dispositivo?'))return;if(currentId===id){audio.pause();audio.removeAttribute('src');currentId=null;$('nowTitle').textContent='Escolha uma música';$('nowArtist').textContent='VYBE PLAYER'}await deleteTrack(id);tracks=await allTracks();render()})}
+function render(){
+  const q=$('search').value.toLowerCase();
+  let list=tracks.filter(t=>(filter!=='favorites'||t.favorite)&&(`${t.name} ${t.artist}`.toLowerCase().includes(q)));
+  $('tracks').innerHTML=list.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.name)}">${safe(t.name)}</div><div class="track-artist">${safe(t.artist||'Artista desconhecido')}</div><div class="card-actions"><button class="small" data-play="${t.id}">▶ Ouvir</button><button class="small" data-fav="${t.id}">${t.favorite?'♥':'♡'}</button><button class="small" data-del="${t.id}">Excluir</button></div></article>`).join('');
+  $('empty').classList.toggle('hidden',list.length>0);
+  $('libraryCount').textContent=tracks.length+' offline';
+  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
+  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=async()=>{let t=tracks.find(x=>x.id===b.dataset.fav);t.favorite=!t.favorite;await saveTrack(t);render()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let id=b.dataset.del;if(!confirm('Excluir esta música da biblioteca deste dispositivo?'))return;if(currentId===id){audio.pause();audio.removeAttribute('src');currentId=null;$('nowTitle').textContent='Escolha uma música';$('nowArtist').textContent='VYBE PLAYER'}await deleteTrack(id);tracks=await allTracks();render()});
+  const cloudList=cloudTracks.filter(t=>`${t.titulo} ${t.artista||''}`.toLowerCase().includes(q));
+  $('cloudTracks').innerHTML=cloudList.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div><div class="card-actions"><button class="small" data-cloudplay="${t.id}">▶ Ouvir</button><button class="small" data-download="${t.id}">↓ Baixar</button></div></article>`).join('');
+  $('cloudEmpty').classList.toggle('hidden',cloudList.length>0);
+  document.querySelectorAll('[data-cloudplay]').forEach(b=>b.onclick=()=>playCloud(b.dataset.cloudplay));
+  document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadCloud(b.dataset.download));
+}
+async function loadCloudCatalog(){
+  try{
+    const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path&ativo=eq.true&order=criado_em.desc');
+    cloudTracks=Array.isArray(rows)?rows:[];
+    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';
+    render();
+  }catch(e){$('cloudStatus').textContent='Não foi possível carregar a nuvem';$('status').textContent='Catálogo: '+e.message;}
+}
+async function getCloudUrl(id){
+  const result=await supabaseRequest('/functions/v1/vybe-musica-url',{method:'POST',body:JSON.stringify({id})});
+  if(!result?.url)throw new Error(result?.erro||'O servidor não retornou o endereço da música.');
+  return result.url;
+}
+async function playCloud(id){
+  if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}
+  const t=cloudTracks.find(x=>x.id===id);if(!t)return;
+  try{
+    $('status').textContent='Preparando reprodução...';
+    const url=await getCloudUrl(id);
+    if(currentUrl)URL.revokeObjectURL(currentUrl);
+    currentUrl=null;currentId='cloud:'+id;audio.src=url;
+    await audio.play();
+    $('nowTitle').textContent=t.titulo;$('nowArtist').textContent=t.artista||'Biblioteca VYBE';
+    $('status').textContent='Reproduzindo da nuvem';$('toggle').textContent='Ⅱ';
+  }catch(e){$('status').textContent='Não foi possível tocar: '+e.message;}
+}
+async function downloadCloud(id){
+  if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}
+  const t=cloudTracks.find(x=>x.id===id);if(!t)return;
+  try{
+    $('status').textContent='Baixando para ouvir offline...';
+    const url=await getCloudUrl(id);
+    const response=await fetch(url);if(!response.ok)throw new Error('Falha ao baixar o arquivo.');
+    const file=await response.blob();
+    const offlineId='cloud-offline:'+id;
+    await saveTrack({id:offlineId,name:t.titulo,artist:t.artista||'Biblioteca VYBE',file,favorite:false,added:Date.now(),cloudId:id});
+    tracks=await allTracks();render();$('status').textContent='Música salva para ouvir offline.';
+  }catch(e){$('status').textContent='Erro no download: '+e.message;}
+}
+async function uploadCloudMusic(){
+  if(!adminSession?.access_token){$('adminMessage').textContent='Entre novamente como administrador.';return}
+  const file=$('cloudFile').files[0],title=$('cloudTitle').value.trim()||(file?file.name.replace(/\\.[^.]+$/,''):'');
+  const artist=$('cloudArtist').value.trim();
+  if(!file){$('adminMessage').textContent='Selecione um arquivo de áudio.';return}
+  try{
+    $('uploadCloudBtn').disabled=true;$('adminMessage').textContent='Enviando arquivo para a nuvem...';
+    const cleanName=file.name.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9._ -]/g,'_');const path=crypto.randomUUID()+'_'+cleanName;
+    const upload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':file.type||'audio/mpeg'},body:file});
+    if(!upload.ok){const msg=await upload.text();throw new Error('Storage: '+msg)}
+    await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:artist||null,storage_path:path,ativo:true})});
+    $('cloudTitle').value='';$('cloudArtist').value='';$('cloudFile').value='';
+    $('adminMessage').textContent='Música enviada e cadastrada na Biblioteca VYBE.';
+    await loadCloudCatalog();
+  }catch(e){$('adminMessage').textContent='Falha no envio: '+e.message}
+  finally{$('uploadCloudBtn').disabled=false}
+}
 async function importFiles(files){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}for(const file of files){if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|flac|ogg)$/i.test(file.name))continue;const name=file.name.replace(/\.[^.]+$/,'');await saveTrack({id:crypto.randomUUID(),name,artist:'Arquivo local',file,favorite:false,added:Date.now()})}tracks=await allTracks();render();$('status').textContent='Importação concluída'}
 async function play(id){if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}const t=tracks.find(x=>x.id===id);if(!t)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(t.file);currentId=id;audio.src=currentUrl;audio.play().catch(()=>{$('status').textContent='Toque em reproduzir'});$('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist||'Artista desconhecido';$('status').textContent='Reproduzindo';$('toggle').textContent='Ⅱ'}
 function step(dir){if(!tracks.length)return;let i=tracks.findIndex(t=>t.id===currentId);i=(i+dir+tracks.length)%tracks.length;play(tracks[i].id)}
@@ -119,8 +194,8 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.fil
 $('toggle').onclick=()=>{if(appAllowed!==true)return;if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);audio.onended=()=>step(1);audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
 $('seek').onclick=e=>{if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration}};
-$('adminOpen').onclick=openAdmin;$('adminClose').onclick=$('adminClose2').onclick=()=>$('adminOverlay').classList.add('hidden');$('adminLoginBtn').onclick=adminLogin;$('blockBtn').onclick=()=>adminRpc(false).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('unblockBtn').onclick=()=>adminRpc(true).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('adminLogout').onclick=()=>{adminSession=null;sessionStorage.removeItem('vybe-admin-token');$('adminControls').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPassword').value='';$('adminMessage').textContent='Sessão encerrada.'};$('retryAccess').onclick=()=>validateAccess();
-window.addEventListener('online',validateAccess);document.addEventListener('visibilitychange',()=>{if(!document.hidden)validateAccess()});
-(async()=>{try{db=await openDB();tracks=await allTracks();render();if('storage'in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});await validateAccess();accessTimer=setInterval(validateAccess,60000);}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
+$('adminOpen').onclick=openAdmin;$('adminClose').onclick=$('adminClose2').onclick=()=>$('adminOverlay').classList.add('hidden');$('adminLoginBtn').onclick=adminLogin;$('uploadCloudBtn').onclick=uploadCloudMusic;$('blockBtn').onclick=()=>adminRpc(false).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('unblockBtn').onclick=()=>adminRpc(true).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('adminLogout').onclick=()=>{adminSession=null;sessionStorage.removeItem('vybe-admin-token');$('adminControls').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPassword').value='';$('adminMessage').textContent='Sessão encerrada.'};$('retryAccess').onclick=()=>validateAccess();
+window.addEventListener('online',async()=>{await validateAccess();if(appAllowed===true)await loadCloudCatalog()});document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await validateAccess();if(appAllowed===true)await loadCloudCatalog()}});
+(async()=>{try{db=await openDB();tracks=await allTracks();render();if('storage'in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});await validateAccess();if(appAllowed===true)await loadCloudCatalog();accessTimer=setInterval(async()=>{await validateAccess();if(appAllowed===true)await loadCloudCatalog()},60000);}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
 </script>
 </body></html>

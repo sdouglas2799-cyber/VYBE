@@ -1,0 +1,37 @@
+VYBE — ETAPA 4 (ANÁLISE)
+
+Esta versão parte do arquivo VYBE_etapa3_quatro_planos_sem_botao_admin.zip e mantém os arquivos principais do aplicativo.
+
+ALTERAÇÕES VISÍVEIS
+1. Botão “← Voltar para o VYBE” na tela de conta/cadastro.
+2. Área “Minha conta” com identificação do usuário e plano atual.
+3. Formulário para solicitar mudança de plano, com campo de mensagem opcional.
+4. Área administrativa “Solicitações dos usuários”, com ações para aprovar (alterando o plano e o prazo) ou recusar.
+5. Intermediário atualizado para “catálogo completo com anúncios”.
+6. Premium mantém a descrição de acesso completo sem anúncios e compartilhamento com mais uma pessoa.
+
+PASSO OBRIGATÓRIO NO SUPABASE
+Antes de testar solicitações, abra Supabase > SQL Editor e execute o arquivo SQL_solicitacoes_planos.sql que acompanha este ZIP. Ele cria a tabela, as permissões e a função protegida de aprovação/recusa.
+
+IMPORTANTE
+- Não execute o SQL repetidamente se já tiver sido executado com sucesso; as políticas são recriadas com segurança, mas a tabela/estrutura já existirá.
+- A aprovação de plano é manual pelo administrador nesta etapa. A escolha inicial no cadastro continua como já estava configurada.
+- Esta etapa não integra cobrança/pagamento.
+- A conta administrativa continua protegida pelo UUID autorizado no código e pelas verificações do Supabase. Não compartilhe senha nem chave secreta.
+- Teste primeiro em uma cópia/ambiente de teste antes de substituir a versão publicada.
+
+ROTEIRO DE TESTE
+1. Execute o SQL no Supabase.
+2. Publique os arquivos do ZIP no GitHub Pages.
+3. Entre com uma conta comum e abra “Minha conta”.
+4. Escolha outro plano, escreva uma mensagem e envie a solicitação.
+5. Entre no painel administrativo e confira “Solicitações dos usuários”.
+6. Aprove ou recuse e confirme o resultado.
+7. Teste “Voltar para o VYBE” e confirme que a tela principal reaparece.
+
+
+Ajustes de interface desta revisão:
+- Removidos os botões de adicionar músicas da tela principal.
+- A pesquisa ocupa toda a largura e filtra músicas e artistas no catálogo e na biblioteca offline.
+- Os quatro planos aparecem como banners/cartões na tela principal, sem interromper a reprodução.
+- O envio de músicas continua disponível no painel administrativo.

@@ -39,3 +39,12 @@ Observações:
 - O bloqueio remoto é verificado periodicamente e quando o app volta a ficar visível/conectado. Um aparelho totalmente offline não recebe o bloqueio em tempo real.
 - O controle no cliente não impede adulteração por usuários tecnicamente avançados.
 - Use somente músicas que você tenha autorização/licença para armazenar e distribuir.
+
+
+PLANOS REVISADOS (MANTIDOS OS QUATRO PLANOS):
+- Gratuito: acesso com anúncios.
+- Universitário: R$ 12,90/mês, catálogo completo com anúncios, sem limite de 30 downloads.
+- Intermediário: R$ 29,90 por 6 meses, tudo liberado e sem anúncios.
+- Premium: R$ 49,90 por 12 meses, tudo liberado, sem anúncios e para duas pessoas.
+- A divulgação de upgrade permanece nos planos Gratuito e Universitário, sem interrupção por contagem fixa de músicas.
+- Login administrativo validado pelo UUID do administrador já cadastrado no Supabase.

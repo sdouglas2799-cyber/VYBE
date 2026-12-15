@@ -1,50 +1,40 @@
-VYBE — versão com biblioteca na nuvem e músicas offline
+VYBE — ATUALIZAÇÃO DOS PLANOS E PAINEL ADMINISTRATIVO
 
-O que foi preservado:
-- Interface responsiva para celular e computador.
-- Importação e reprodução de arquivos de áudio do dispositivo.
-- Biblioteca local persistente no navegador (IndexedDB).
-- Pesquisa, favoritos, reprodução, pausa, próxima/anterior e barra de progresso.
-- Controle administrativo de bloquear/liberar pelo Supabase.
+PLANOS OFICIAIS
+- Gratuito: R$ 0,00, com anúncios. Continua disponível e não tem validade mensal.
+- Basic — Estudantes: R$ 10,90/mês, pode conter anúncios e funciona somente online (sem download offline).
+- Intermediário: R$ 19,90/mês, titular + 1 parceiro (2 usuários no total).
+- Premium: R$ 29,90/mês, titular + 2 convidados (3 usuários no total).
 
-Novo nesta versão:
-- Catálogo compartilhado de músicas carregado da tabela public.vybe_musicas.
-- Reprodução online por link temporário gerado pela Edge Function vybe-musica-url.
-- Botão “Baixar” para salvar uma música da nuvem no dispositivo e ouvir offline.
-- Área de Administração para enviar arquivos ao bucket privado Musicas e cadastrar no catálogo.
-- Atualização do cache do aplicativo para a nova versão.
+VALIDADE
+Todos os planos pagos têm validade de 1 mês a partir da confirmação do pagamento. O plano Gratuito permanece sem vencimento.
 
-Configuração já esperada no Supabase:
-- Projeto: https://eymprezagcmbbtbrxlty.supabase.co
-- Bucket Musicas privado.
-- Tabela public.vybe_musicas com colunas id, titulo, artista, storage_path, ativo e criado_em.
-- RLS e políticas já configuradas para leitura pública do catálogo e envio/cadastro pelo administrador.
-- Edge Function vybe-musica-url publicada e testada.
-- Funções verificar_vybe() e definir_status_vybe(boolean) configuradas.
-- No aplicativo existe somente a chave Publishable. Nunca inserir service_role/secret no frontend.
+PAINEL ADMINISTRATIVO
+- A lista de usuários é exibida uma vez por perfil/ID.
+- Alterar o plano atualiza o perfil existente; não cria outro usuário.
+- Pagamentos aparecem em histórico separado e podem existir vários para o mesmo usuário.
+- Pagamentos pendentes, vencidos ou cancelados podem ser excluídos.
+- Pagamentos confirmados não podem ser excluídos, para preservar o histórico financeiro.
 
-Como testar:
-1. Publique os arquivos desta pasta no GitHub Pages, substituindo os arquivos atuais.
-2. Abra o VYBE com internet e aguarde o catálogo carregar.
-3. Para enviar música: Administração > entrar como administrador > Adicionar música à nuvem.
-4. Para ouvir online, use “Ouvir” na Biblioteca VYBE.
-5. Para ouvir sem internet, use “Baixar”. A música ficará na seção “Sua biblioteca offline” deste aparelho.
-6. Em outro aparelho, abra o VYBE com internet e baixe novamente as músicas desejadas.
+ARQUIVOS IMPORTANTES
+- index.html: aplicativo e painel administrativo atualizados.
+- VYBE_planos_banner.png: banner promocional.
+- SQL_atualizacao_planos_mensais_admin.sql: migração do Supabase.
+- sw.js: cache do aplicativo.
 
-Observações:
-- Os arquivos na nuvem ficam no bucket privado. O aplicativo recebe um link temporário para tocar a música.
-- O link temporário expira após uma hora; ao tocar novamente, o aplicativo solicita outro link.
-- As músicas baixadas ficam armazenadas no dispositivo, ocupam espaço e podem ser removidas da biblioteca offline.
-- A biblioteca online é compartilhada; os downloads offline são individuais por aparelho.
-- O bloqueio remoto é verificado periodicamente e quando o app volta a ficar visível/conectado. Um aparelho totalmente offline não recebe o bloqueio em tempo real.
-- O controle no cliente não impede adulteração por usuários tecnicamente avançados.
-- Use somente músicas que você tenha autorização/licença para armazenar e distribuir.
+PASSOS
+1. Faça backup do Supabase.
+2. No Supabase > SQL Editor, execute APENAS SQL_atualizacao_planos_mensais_admin.sql.
+   Não execute novamente os scripts antigos SQL_solicitacoes_planos.sql,
+   SQL_painel_administrador.sql ou SQL_novos_planos_mensais.sql.
+3. Publique/substitua os arquivos do ZIP no GitHub Pages.
+4. Teste em janela anônima: login, planos, lista de usuários, registro de pagamento,
+   confirmação de pagamento, vencimento mensal e exclusão de pagamento não confirmado.
 
+PAGAMENTOS
+A cobrança continua manual. Não há gateway ou recorrência automática integrada.
 
-PLANOS REVISADOS (MANTIDOS OS QUATRO PLANOS):
-- Gratuito: acesso com anúncios.
-- Universitário: R$ 12,90/mês, catálogo completo com anúncios, sem limite de 30 downloads.
-- Intermediário: R$ 29,90 por 6 meses, tudo liberado e sem anúncios.
-- Premium: R$ 49,90 por 12 meses, tudo liberado, sem anúncios e para duas pessoas.
-- A divulgação de upgrade permanece nos planos Gratuito e Universitário, sem interrupção por contagem fixa de músicas.
-- Login administrativo validado pelo UUID do administrador já cadastrado no Supabase.
+COMPARTILHAMENTO
+Intermediário permite registrar 1 convidado e Premium 2. Os registros são acompanhados
+pelo administrador; a validação do convidado e liberação automática de uma conta separada
+ainda não estão implementadas.

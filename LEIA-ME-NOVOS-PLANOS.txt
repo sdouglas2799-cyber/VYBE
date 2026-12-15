@@ -1,0 +1,28 @@
+VYBE — ATUALIZAÇÃO DE PLANOS MENSAIS
+
+Planos configurados no frontend:
+- Gratuito: R$ 0,00, com anúncios.
+- Basic — Estudantes: R$ 10,90/mês, pode conter anúncios e funciona somente online (sem download offline).
+- Intermediário: R$ 19,90/mês, titular + 1 parceiro (2 usuários no total).
+- Premium: R$ 29,90/mês, titular + 2 convidados (3 usuários no total).
+
+ARQUIVOS IMPORTANTES
+- index.html: interface e regras do app.
+- VYBE_planos_banner.png: banner visual para a página de planos; pode ser compartilhado separadamente.
+- SQL_novos_planos_mensais.sql: migração do Supabase e função de confirmação de pagamento.
+- sw.js: cache atualizado para incluir o banner.
+
+PASSOS ANTES DE PUBLICAR
+1. Faça backup do banco Supabase.
+2. Abra Supabase > SQL Editor e execute SQL_novos_planos_mensais.sql uma única vez. Confira se terminou sem erros.
+3. Publique os arquivos do ZIP no GitHub Pages, substituindo os arquivos anteriores.
+4. Teste em janela anônima e em celular: cadastro, login, download Basic bloqueado, compartilhamento e confirmação de pagamento no painel.
+
+PAGAMENTOS
+A cobrança continua MANUAL. O administrador registra o pagamento pendente e, ao selecionar “pago”, o novo RPC ativa o plano por 1 mês a partir da confirmação. Não existe cobrança recorrente automática/gateway integrado.
+
+COMPARTILHAMENTO
+A interface limita o registro de convites a 1 no Intermediário e 2 no Premium. Os convites ficam registrados para acompanhamento administrativo; este código não realiza por si só a validação do convidado nem libera automaticamente uma conta separada.
+
+OBSERVAÇÃO
+O banner é uma peça promocional; os detalhes funcionais e acessíveis dos planos também estão escritos nos cartões HTML.

@@ -1,0 +1,31 @@
+VYBE — PAINEL ADMINISTRATIVO
+
+Esta versão reúne as áreas administrativas:
+- Usuários e planos (consultar, alterar plano, ativar ou suspender);
+- Pagamentos (registro e atualização manual de status);
+- Mensagens dos usuários (visualizar e marcar como respondida);
+- Compartilhamentos Premium (consultar os e-mails registrados);
+- Solicitações de mudança de plano (aprovar ou recusar);
+- Bloqueio/liberação geral do VYBE;
+- Envio de músicas para a biblioteca na nuvem.
+
+AJUSTE DESTA VERSÃO
+O painel administrativo agora tem rolagem própria e largura maior para que todas as áreas possam ser acessadas em celulares e computadores. O cache do PWA foi atualizado para v6 para forçar a substituição dos arquivos antigos.
+
+SUPABASE
+O arquivo SQL_painel_administrador.sql cria as estruturas do painel e pressupõe que a Etapa 4 já esteja instalada, incluindo vybe_admins, vybe_usuarios e vybe_solicitacoes. O arquivo SQL_solicitacoes_planos.sql cria a estrutura de solicitações.
+
+Se os dois scripts já foram executados com sucesso no Supabase, NÃO é necessário executá-los novamente. Se ainda faltar algum, execute somente o script pendente no Supabase > SQL Editor.
+
+LIMITAÇÕES DESTA ETAPA
+- Pagamentos são controlados manualmente; ainda não há cobrança automática por Pix ou cartão. Marcar um pagamento como pago registra o status, mas não substitui a confirmação e ativação do plano pelo administrador.
+- O compartilhamento Premium registra o e-mail informado; ainda não valida automaticamente o amigo nem libera uma conta para ele.
+
+PUBLICAÇÃO
+Depois de revisar e testar, substitua os arquivos do site pelos arquivos desta pasta VYBE no GitHub Pages. Em seguida, feche e reabra o PWA para receber a atualização. Não compartilhe senha, access token ou chave secreta.
+
+ATUALIZAÇÃO — CONTATO, VENCIMENTO E TROCA DE PLANO
+- A tela de VYBE bloqueado agora oferece o botão “Informar pagamento / falar com a administração”. O usuário entra na própria conta e envia uma mensagem com os dados do pagamento/comprovante; ela aparece em “Mensagens dos usuários” no painel administrativo. O pagamento continua sendo conferido e liberado manualmente pelo administrador.
+- Na Minha conta, aparece um alerta quando o plano vence em até 5 dias e quando já venceu. O alerta é exibido dentro do aplicativo quando o usuário abre a conta; não é e-mail nem notificação push.
+- O painel de usuários permite aplicar o plano escolhido, substituindo o plano atual no perfil. O perfil guarda apenas um plano atual por usuário. Os registros de pagamentos permanecem como histórico e não são apagados.
+- Execute SQL_atualizacao_planos_alertas.sql uma vez no Supabase para atualizar a função administrativa. Os demais SQLs já executados não precisam ser repetidos.

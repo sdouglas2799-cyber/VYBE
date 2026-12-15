@@ -134,9 +134,15 @@ function applyAccessState(){
     $('toggle').disabled=true;
     return;
   }
-  if(appAllowed===false){blocked.classList.remove('hidden');$('toggle').disabled=true;audio.pause();}
-  else if(appAllowed===true){blocked.classList.add('hidden');$('toggle').disabled=false;}
-  else {blocked.classList.remove('hidden');$('blockedOverlay').querySelector('h2').textContent='Conecte-se para validar o acesso';$('blockedOverlay').querySelector('p').textContent='Na primeira abertura, o VYBE precisa consultar o servidor. Conecte-se à internet e tente novamente.';}
+  const individualBlocked=!!(userProfile && (userProfile.ativo===false || (userProfile.fim_plano && new Date(userProfile.fim_plano)<new Date())));
+  if(appAllowed===false || individualBlocked){
+    blocked.classList.remove('hidden');$('toggle').disabled=true;audio.pause();
+    $('blockedOverlay').querySelector('h2').textContent=individualBlocked?'Seu acesso está suspenso':'VYBE temporariamente indisponível';
+    $('blockedOverlay').querySelector('p').textContent=individualBlocked?'Seu acesso foi suspenso pela administração. Entre em contato para solicitar uma nova liberação.':'O VYBE está temporariamente indisponível. Entre em contato com a administração para solicitar informações sobre a liberação.';
+    $('retryAccess').classList.toggle('hidden',individualBlocked);
+  }
+  else if(appAllowed===true){blocked.classList.add('hidden');$('toggle').disabled=false;$('retryAccess').classList.remove('hidden');}
+  else {blocked.classList.remove('hidden');$('toggle').disabled=true;$('blockedOverlay').querySelector('h2').textContent='Conecte-se para validar o acesso';$('blockedOverlay').querySelector('p').textContent='Na primeira abertura, o VYBE precisa consultar o servidor. Conecte-se à internet e tente novamente.';}
 }
 async function openAdminDashboard(){
   adminSession=userSession;
@@ -173,6 +179,7 @@ async function loadUserProfile(){
   }
   updateUpgradeBanner();
   $('accountOpen').textContent=planLabel(userProfile.plano)+' · Minha conta';
+  applyAccessState();
   return userProfile;
 }
 function showAuth(){ $('authOverlay').classList.remove('hidden'); }
@@ -276,7 +283,7 @@ async function loadAdminUsers(){
  $('paymentUser').innerHTML='<option value="">Selecione o usuário</option>'+users.map(u=>`<option value="${safe(u.id)}">${safe(u.nome)} · ${safe(u.email)}</option>`).join('');
  if(!users.length){host.innerHTML='<p class="notice">Nenhum usuário encontrado.</p>';return}
  host.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Usuário / e-mail</th><th>Plano</th><th>Situação</th><th>Validade</th><th>Ação</th></tr></thead><tbody>'+users.map(u=>`<tr><td><b>${safe(u.nome||'')}</b><br>${safe(u.email||'')}</td><td><select data-user-plan="${safe(u.id)}">${['gratuito','basic','intermediario','premium'].map(p=>`<option value="${p}" ${u.plano===p?'selected':''}>${planLabel(p)}</option>`).join('')}</select></td><td>${u.ativo?'Ativo':'Suspenso'}</td><td>${u.fim_plano?new Date(u.fim_plano).toLocaleDateString('pt-BR'):'Sem vencimento'}</td><td><button data-save-user="${safe(u.id)}">Aplicar plano escolhido</button> <button data-toggle-user="${safe(u.id)}" data-active="${u.ativo?'true':'false'}">${u.ativo?'Suspender':'Ativar'}</button></td></tr>`).join('')+'</tbody></table></div>';
- host.querySelectorAll('[data-save-user]').forEach(b=>b.onclick=async()=>{const id=b.dataset.saveUser,plano=host.querySelector(`[data-user-plan="${id}"]`).value;try{await supabaseRequest('/rest/v1/rpc/admin_atualizar_usuario_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_usuario_id:id,p_plano:plano,p_ativo:true})});$('adminMessage').textContent='Plano atualizado.';await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro ao atualizar: '+e.message}});
+ host.querySelectorAll('[data-save-user]').forEach(b=>b.onclick=async()=>{const id=b.dataset.saveUser,plano=host.querySelector(`[data-user-plan="${id}"]`).value;try{const current=users.find(x=>x.id===id);if(plano!=='gratuito' && plano!==current.plano){const valor=({basic:10.90,intermediario:19.90,premium:29.90})[plano];await supabaseRequest('/rest/v1/vybe_pagamentos',{method:'POST',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({usuario_id:id,usuario_email:current.email,plano,valor,status:'pendente',referencia:'Plano solicitado pela administração'})});$('adminMessage').textContent='Plano pago solicitado. O usuário continuará no plano atual até a confirmação manual do pagamento.';await loadAdminPayments();}else{await supabaseRequest('/rest/v1/rpc/admin_atualizar_usuario_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_usuario_id:id,p_plano:plano,p_ativo:current.ativo})});$('adminMessage').textContent='Plano gratuito atualizado.';}await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro ao atualizar: '+e.message}});
  host.querySelectorAll('[data-toggle-user]').forEach(b=>b.onclick=async()=>{const id=b.dataset.toggleUser,active=b.dataset.active!=='true';const sel=host.querySelector(`[data-user-plan="${id}"]`);try{await supabaseRequest('/rest/v1/rpc/admin_atualizar_usuario_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_usuario_id:id,p_plano:sel.value,p_ativo:active})});await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro: '+e.message}});
  }catch(e){host.innerHTML='<p class="notice">Falha ao carregar usuários: '+safe(e.message)+'</p>'}
 }
@@ -417,7 +424,7 @@ $('signupBtn').onclick=signUpUser;$('signinBtn').onclick=signInUser;$('backHome'
 document.querySelectorAll('[data-plan-banner]').forEach(b=>b.onclick=()=>{const wanted=b.dataset.planBanner;openPlans();if(userProfile){$('requestedPlan').value=wanted;}else{document.querySelectorAll('.plan-option').forEach(o=>o.classList.toggle('selected',o.dataset.plan===wanted));selectedPlan=wanted;}});$('adPlansBtn').onclick=openPlans;$('adContinueBtn').onclick=()=>{$('adOverlay').classList.add('hidden');if(currentId&&audio.paused)audio.play().then(()=>$('toggle').textContent='Ⅱ').catch(()=>{});};
 $('adminClose').onclick=$('adminClose2').onclick=()=>$('adminOverlay').classList.add('hidden');$('adminLoginBtn').onclick=adminLogin;$('adminAccessFromBlock').onclick=()=>{openAdmin();$('adminLogin').classList.remove('hidden');$('adminControls').classList.add('hidden');};$('uploadCloudBtn').onclick=uploadCloudMusic;$('blockBtn').onclick=()=>adminRpc(false).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('unblockBtn').onclick=()=>adminRpc(true).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('adminLogout').onclick=()=>{adminSession=null;userSession=null;userProfile=null;sessionStorage.removeItem('vybe-admin-token');localStorage.removeItem(USER_SESSION_KEY);localStorage.removeItem('vybe-user-profile');$('adminControls').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPassword').value='';$('adminMessage').textContent='Sessão encerrada.';applyAccessState();};$('retryAccess').onclick=()=>validateAccess();$('blockedContactBtn').onclick=()=>{
   $('blockedOverlay').classList.add('hidden');$('authOverlay').classList.remove('hidden');
-  if(userSession?.access_token&&userProfile){showAccountPanel();$('userMessageSubject').value='Confirmação de pagamento / pedido de liberação';$('userMessageBody').value='Olá! Realizei o pagamento do meu plano. Seguem os dados para conferência: plano contratado, data do pagamento e referência/comprovante. Por favor, verifiquem e liberem meu acesso.';$('userMessageBody').focus();}
+  if(userSession?.access_token&&userProfile){showAccountPanel();$('userMessageSubject').value='Confirmação de pagamento / pedido de liberação';$('userMessageBody').value='Olá! Gostaria de solicitar a liberação do meu acesso ao VYBE. Por favor, verifiquem minha situação e me orientem sobre os próximos passos.';$('userMessageBody').focus();}
   else{$('authTitle').textContent='Entre para falar com a administração';$('authForm').classList.remove('hidden');$('accountPanel').classList.add('hidden');$('authMessage').textContent='Entre com o e-mail da sua conta. Depois você poderá informar o pagamento e enviar a mensagem à administração.';}
 };
 window.addEventListener('online',async()=>{await validateAccess();if(appAllowed===true&&userProfile?.ativo)await loadCloudCatalog()});document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await validateAccess();if(appAllowed===true&&userProfile?.ativo)await loadCloudCatalog()}});

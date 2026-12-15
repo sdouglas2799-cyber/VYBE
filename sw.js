@@ -1,4 +1,4 @@
-const CACHE='vybe-shell-v10';
+const CACHE='vybe-shell-v11';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./VYBE_icon.png','./VYBE_planos_banner.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));

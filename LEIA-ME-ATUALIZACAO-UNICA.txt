@@ -1,0 +1,26 @@
+VYBE — ATUALIZAÇÃO ÚNICA (biblioteca, álbuns, exclusão e solicitação de liberação)
+
+CONTEÚDO
+- Mantém os ícones e a instalação PWA para PC, Android e iPhone.
+- Mantém os planos Gratuito, Basic R$ 10,90/mês, Intermediário R$ 19,90/mês e Premium R$ 29,90/mês.
+- Biblioteca separada em Álbuns e Músicas avulsas.
+- No painel ADMIN, ao enviar uma faixa, preencha Nome do álbum para agrupá-la. Deixe vazio para música avulsa.
+- Painel ADMIN lista as músicas da nuvem e oferece exclusão com confirmação.
+- A tela de bloqueio informa que a liberação é manual; usuário autenticado pode solicitar liberação pela conta/mensagem.
+- Prévia de 15 segundos mantida.
+
+ATUALIZAÇÃO
+1. Faça backup do repositório atual do GitHub.
+2. Substitua os arquivos do repositório pelos arquivos da pasta VYBE deste pacote.
+3. No Supabase > SQL Editor, execute uma vez o arquivo SQL_biblioteca_albuns_exclusao.sql.
+4. Não apague tabelas, músicas, usuários, pagamentos ou buckets existentes.
+5. Aguarde o GitHub Pages publicar e teste com uma música de teste antes de excluir qualquer faixa real.
+
+IMPORTANTE SOBRE EXCLUSÃO
+A exclusão remove primeiro o arquivo do bucket privado Musicas e depois o registro em vybe_musicas. Se a permissão Storage ou a política de DELETE não estiver ativa, a interface mostrará erro e não deve ser considerada concluída. Teste com uma faixa sem valor antes de usar em produção.
+
+ÁLBUNS EXISTENTES
+As músicas já cadastradas permanecem como avulsas, pois album_nome inicia vazio. Para montar um álbum, edite o cadastro da faixa no banco ou reenvie/associe a faixa com o mesmo nome de álbum após a atualização.
+
+SEM COBRANÇA AUTOMÁTICA
+Pagamentos continuam manuais. A confirmação e a liberação continuam dependendo do administrador.

@@ -1,0 +1,13 @@
+VYBE — INSTALAÇÃO COMO APLICATIVO (PWA)
+
+Esta versão permite instalar o VYBE como aplicativo no PC, Android e iPhone, sem criar APK separado. O site deve estar publicado em HTTPS (GitHub Pages atende).
+
+PC (Chrome/Edge): abra o endereço do VYBE e clique em “Instalar app” dentro do VYBE ou use o ícone Instalar na barra de endereço/menu do navegador.
+
+ANDROID: abra o endereço no Google Chrome, toque em “Instalar app” dentro do VYBE. Se o navegador não mostrar a janela, use o menu ⋮ > Instalar app ou Adicionar à tela inicial.
+
+IPHONE/IPAD: abra o endereço no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”; confirme em Adicionar. O iOS não usa o mesmo aviso automático de instalação do Android/PC.
+
+ATUALIZAÇÃO: substitua os arquivos da pasta VYBE no GitHub pelos desta versão e publique. Não execute SQL. Depois de publicar, feche e reabra o navegador; se o app antigo continuar aparecendo, remova o atalho instalado e instale novamente.
+
+Observação: é um PWA instalável, não um APK Android ou aplicativo nativo publicado na App Store. O VYBE continuará usando a conexão com a internet para os recursos online; o suporte a instalação não significa que todo o catálogo funcione offline.

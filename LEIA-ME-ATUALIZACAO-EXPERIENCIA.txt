@@ -1,0 +1,17 @@
+VYBE — ATUALIZAÇÃO DE EXPERIÊNCIA
+
+O QUE MUDOU
+- Mantido o banner anterior de planos.
+- Adicionado o banner promocional VYBE_nova_experiencia.png.
+- Adicionada a opção “Prévia 15s” no catálogo da nuvem. A prévia toca os primeiros 15 segundos da faixa selecionada.
+- Mantido o plano Gratuito: somente online e sem download offline; o plano poderá conter anúncios. A limitação de catálogo exclusivo para Gratuito ainda não está implementada no banco/painel.
+- Mantidos os preços: Basic R$ 10,90/mês; Intermediário R$ 19,90/mês; Premium R$ 29,90/mês.
+
+IMPORTANTE
+- As prévias usam as próprias músicas já cadastradas no catálogo VYBE e a URL assinada existente. O recurso requer login e acesso autorizado, assim como a reprodução normal.
+- A integração com uma rede de anúncios ainda não existe; “pode conter anúncios” é a regra comercial planejada, não uma monetização ativa.
+- Use apenas músicas próprias ou com autorização/licença que permita disponibilizar prévias. O corte de 15 segundos é uma função técnica, não uma autorização legal.
+- Nenhum SQL novo é necessário.
+
+PUBLICAÇÃO
+Substitua os arquivos da pasta VYBE no GitHub pelos arquivos desta pasta. O service worker foi atualizado para v11. Depois de publicar, feche e reabra o app; se necessário, atualize a página para renovar o cache.

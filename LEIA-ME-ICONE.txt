@@ -1,0 +1,14 @@
+VYBE — Correção dos ícones Android e iPhone
+
+Esta atualização mantém o ícone do PC e reforça os formatos próprios para instalação:
+- Android/PWA: ícones PNG de 192x192 e 512x512 no manifest.webmanifest.
+- iPhone/iPad: apple-touch-icon PNG de 180x180 no index.html.
+- Service worker atualizado para cache v13 e inclusão dos novos arquivos.
+
+Publicação:
+1. Envie todos os arquivos desta pasta VYBE para o GitHub, substituindo os arquivos correspondentes.
+2. Aguarde a publicação do GitHub Pages.
+3. No Android, atualize/reinstale o VYBE se o ícone antigo continuar aparecendo.
+4. No iPhone, remova o atalho antigo da Tela de Início e adicione novamente pelo Safari > Compartilhar > Adicionar à Tela de Início.
+
+Não execute SQL. Não apague dados no Supabase.

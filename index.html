@@ -431,7 +431,12 @@ async function deleteCloudMusic(id){
   const item=rows[0];if(!item)throw new Error('O cadastro da música não foi encontrado.');
   const storagePath=String(item.storage_path||'').split('/').map(encodeURIComponent).join('/');
   const del=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+storagePath,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token}});
-  if(!del.ok && del.status!==404){const msg=await del.text();throw new Error('Falha ao excluir arquivo do Storage: '+msg);}
+  const delBody=await del.text();
+  let delInfo={};try{delInfo=delBody?JSON.parse(delBody):{};}catch(_){}
+  // Supabase pode devolver HTTP 400 com statusCode 404/NoSuchKey quando o objeto já não existe.
+  // Nesse caso, o arquivo já está ausente: prossegue removendo o registro do catálogo.
+  const objectMissing=del.status===404 || Number(delInfo.statusCode)===404 || delInfo.code==='NoSuchKey' || delInfo.error==='not_found';
+  if(!del.ok && !objectMissing){throw new Error('Falha ao excluir arquivo do Storage: '+(delBody||('HTTP '+del.status)));}
   await supabaseRequest('/rest/v1/vybe_musicas?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:authHeaders(adminSession.access_token)});
   if(currentId==='cloud:'+id||currentId==='preview:'+id){audio.pause();audio.removeAttribute('src');currentId=null;}
   $('adminMessage').textContent='Música e arquivo removidos da nuvem.';await loadCloudCatalog();await loadAdminCloudLibrary();

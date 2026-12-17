@@ -17,15 +17,20 @@ WITH CHECK (
   AND auth.uid() = '58d327b0-155b-4f04-a92b-24d917d9ecba'::uuid
 );
 
--- Permite que o administrador obtenha URLs assinadas das capas do bucket privado.
+-- Permite que usuários autenticados leiam SOMENTE as capas na pasta capas/.
+-- Os arquivos de áudio continuam protegidos pelas políticas já existentes.
 DROP POLICY IF EXISTS "Admin consulta capas Musicas VYBE" ON storage.objects;
-CREATE POLICY "Admin consulta capas Musicas VYBE"
+DROP POLICY IF EXISTS "Usuarios leem capas VYBE" ON storage.objects;
+CREATE POLICY "Usuarios leem capas VYBE"
 ON storage.objects
 FOR SELECT
 TO authenticated
 USING (
   bucket_id = 'Musicas'
-  AND auth.uid() = '58d327b0-155b-4f04-a92b-24d917d9ecba'::uuid
+  AND (
+    name LIKE 'capas/%'
+    OR auth.uid() = '58d327b0-155b-4f04-a92b-24d917d9ecba'::uuid
+  )
 );
 
 -- Observação: o aplicativo gera um caminho aleatório para cada capa e não sobrescreve arquivos.

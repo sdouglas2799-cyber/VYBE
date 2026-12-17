@@ -1,0 +1,13 @@
+VYBE — VERSÃO PARA TESTE
+
+Alterações desta versão:
+1. Painel ADMIN: novo recurso “Enviar pasta inteira”. Ao selecionar uma pasta, o VYBE sugere o nome da pasta como nome do álbum. O nome pode ser editado antes da confirmação.
+2. O envio da pasta é feito faixa por faixa e mostra o andamento (quantidade e percentual), além de listar eventuais falhas. Arquivos de áudio cadastrados com sucesso são associados ao álbum informado.
+3. Catálogo de músicas: removida a ação “Prévia 15s”. As músicas da nuvem exibem “Ouvir”, “Favoritar” e “Baixar”.
+4. O coração adiciona e retira músicas dos favoritos. Os favoritos das músicas da nuvem ficam salvos localmente neste navegador/dispositivo e aparecem na aba “Favoritas”.
+
+Observações para teste:
+- O envio de pasta requer uma versão atualizada de navegador com suporte à seleção de diretório (webkitdirectory), normalmente Chrome ou Edge no computador.
+- O envio depende das permissões já configuradas no Supabase para Storage e para a tabela vybe_musicas. Nenhuma alteração de banco de dados foi incluída.
+- Faça primeiro um teste com uma pasta pequena contendo 2 ou 3 arquivos de áudio.
+- Favoritos de músicas da nuvem são locais ao navegador/dispositivo; não sincronizam entre contas ou aparelhos nesta versão.

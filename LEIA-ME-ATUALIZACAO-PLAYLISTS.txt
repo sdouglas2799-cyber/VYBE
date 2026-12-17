@@ -1,0 +1,17 @@
+VYBE — ATUALIZAÇÃO DE EXPERIÊNCIA: ÁLBUNS E PLAYLISTS
+
+O que mudou:
+1. A seção “Músicas do momento” aparece logo abaixo dos planos e mostra somente músicas avulsas (sem álbum).
+2. Álbuns ficam em uma seção própria. Cada álbum tem “Ver álbum” e “Ouvir álbum”; a reprodução segue as faixas daquele álbum em sequência.
+3. A antiga biblioteca offline foi substituída por “Suas playlists offline”.
+4. O usuário pode criar playlists com títulos próprios, renomear e excluir playlists, e adicionar músicas usando “+ Playlist”.
+5. A playlist “Curtidas” é fixa e reúne as músicas marcadas com coração.
+6. A lista de playlists e curtidas é salva localmente por conta/usuário neste navegador.
+7. A tela não exibe arquivos locais importados do computador. Downloads feitos pelo botão “Baixar” dentro do VYBE continuam guardados no dispositivo e são identificados como downloads offline.
+8. A reprodução de álbuns e playlists toca as faixas em sequência. Se a faixa já foi baixada pelo VYBE, usa a cópia local; caso contrário, toca pela nuvem e precisa de internet.
+
+Importante:
+- Não foi necessária alteração no banco de dados nem execução de SQL para esta atualização.
+- Playlists são salvas neste navegador/dispositivo; ainda não sincronizam entre dispositivos.
+- Para ouvir sem internet, o usuário precisa baixar cada faixa pelo botão “Baixar” e ter um plano que permita downloads offline.
+- Publique os arquivos desta pasta substituindo a versão anterior. O cache do service worker foi atualizado para forçar a nova interface.

@@ -26,7 +26,7 @@
     h1{font-size:clamp(28px,5vw,43px);line-height:1.08;margin:0 0 9px}.hero p{color:#c8bad9;margin:0 0 20px}.primary{background:linear-gradient(135deg,#b77cff,#783be0);padding:12px 18px;border-radius:13px;font-weight:700;box-shadow:0 7px 24px #8b4de544}.hero-art{width:120px;height:120px;flex:none;border-radius:30px;background:linear-gradient(145deg,#a56cff,#4c238d);display:grid;place-items:center;transform:rotate(7deg);box-shadow:0 15px 45px #0007}.hero-art svg{width:65px}
     .tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 25px}.search{flex:1;min-width:190px;background:#1c1727;border:1px solid #382b4a;border-radius:13px;padding:12px 15px;color:white;outline:none}.search:focus{border-color:var(--purple)}
     .section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 13px}.section-head h2{font-size:19px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
-    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}.card{background:#1a1524;border:1px solid #2d243b;border-radius:17px;padding:12px;min-width:0}.cover{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#6941a0,#21172f);display:grid;place-items:center;margin-bottom:11px;color:#d7baff}.cover svg{width:40px}.track-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.card-actions{display:flex;gap:8px;margin-top:10px}.small{background:#30253f;border-radius:10px;padding:8px 10px;font-size:12px}.small:hover{background:#48325f}.empty{padding:24px;border:1px dashed #4b3b60;border-radius:17px;color:var(--muted);text-align:center;line-height:1.6}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}.card{background:#1a1524;border:1px solid #2d243b;border-radius:17px;padding:12px;min-width:0}.cover{aspect-ratio:1;border-radius:12px;background:linear-gradient(145deg,#6941a0,#21172f);display:grid;place-items:center;margin-bottom:11px;color:#d7baff;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover svg{width:40px}.track-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.card-actions{display:flex;gap:8px;margin-top:10px}.small{background:#30253f;border-radius:10px;padding:8px 10px;font-size:12px}.small:hover{background:#48325f}.empty{padding:24px;border:1px dashed #4b3b60;border-radius:17px;color:var(--muted);text-align:center;line-height:1.6}
     .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:9px 14px;border-radius:30px;background:#211a2e;color:#c7bbd4}.tab.active{background:#713dcc;color:white}
     .player{position:fixed;bottom:0;left:0;right:0;background:#171220ee;backdrop-filter:blur(18px);border-top:1px solid #3a2b4d;padding:12px max(18px,calc((100vw - 1060px)/2));z-index:5}
     .player-inner{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:15px}.now{display:flex;align-items:center;gap:11px;min-width:0}.mini-cover{width:45px;height:45px;border-radius:10px;background:linear-gradient(135deg,#a66aff,#382054);display:grid;place-items:center;flex:none}.mini-cover svg{width:23px}.now-info{min-width:0}.now-info strong,.now-info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-info small{color:var(--muted);margin-top:3px}.controls{display:flex;justify-content:center;align-items:center;gap:17px}.control{background:transparent;color:#ddd;font-size:19px;padding:5px}.play{width:42px;height:42px;border-radius:50%;background:#a970ff;color:#160d22;font-weight:900;font-size:18px}.progress{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-top:6px}.bar{height:4px;background:#493b58;border-radius:5px;flex:1;overflow:hidden;cursor:pointer}.bar-fill{height:100%;width:0;background:#b77cff}.right-controls{text-align:right;color:var(--muted);font-size:12px}.volume-row{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;color:#cfc2df;font-size:12px}.volume-btn{background:transparent;color:#d9c8f5;padding:3px 6px;font-size:16px}.volume-slider{width:min(150px,35vw);accent-color:#a970ff;height:4px;cursor:pointer}.volume-value{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
@@ -38,6 +38,10 @@
     .hidden{display:none!important} #fileInput{display:none}.notice{color:#c9b5e2;font-size:12px;margin-top:10px}
     .admin-open{background:#211a2e;border:1px solid #493260;border-radius:30px;padding:8px 12px;color:#d9c8f5;font-size:12px}.overlay{position:fixed;inset:0;background:#09070ddd;backdrop-filter:blur(12px);z-index:20;display:grid;place-items:center;padding:18px}.dialog{width:min(440px,100%);background:#1a1525;border:1px solid #493260;border-radius:20px;padding:23px;box-shadow:0 20px 80px #0009}.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}.dialog input{width:100%;margin:7px 0;padding:12px;background:#100d18;border:1px solid #493260;border-radius:10px;color:white}.dialog-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.dialog-actions button{padding:10px 14px;border-radius:10px;background:#30253f}.dialog-actions .primary{background:linear-gradient(135deg,#b77cff,#783be0)}.danger{background:#54243c!important}.admin-status{font-size:12px;color:#c9b5e2;min-height:18px;margin-top:10px}.back-link{background:transparent;color:#c9a7ff;padding:0 0 14px;font-weight:700}.account-panel{border-top:1px solid #49385e;margin-top:14px;padding-top:14px}.account-panel textarea,.account-panel select,.admin-select{width:100%;margin:7px 0;padding:11px;background:#100d18;border:1px solid #493260;border-radius:10px;color:white}.request-item{background:#211a2e;border:1px solid #493260;border-radius:12px;padding:12px;margin:9px 0;font-size:13px}.request-item p{margin:6px 0}.request-actions{display:flex;gap:8px;flex-wrap:wrap}.request-actions button{padding:8px 11px;border-radius:9px;background:#30253f}
     @media(max-width:650px){.app{padding:17px 15px 145px}.hero{padding:21px}.hero-art{width:82px;height:82px;border-radius:22px}.hero-art svg{width:45px}.player-inner{grid-template-columns:1fr auto;gap:8px}.controls{grid-column:2;grid-row:1}.right-controls{display:none}.volume-row{grid-column:1/-1;grid-row:2;justify-content:center;margin-top:2px}.volume-slider{width:min(180px,48vw)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:22px}}
+
+    /* Mantém os três comandos das músicas dentro do cartão, inclusive em celulares estreitos. */
+    .card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;min-width:0}
+    .card-actions .small{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;padding:8px 2px;font-size:10px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere}
 
     /* Cadastro e escolha de planos: permite rolar até o fim em telas baixas ou celulares. */
     #authOverlay{overflow-y:auto;align-items:center;overscroll-behavior:contain}
@@ -321,6 +325,11 @@ function saveTrack(t){return new Promise((resolve,reject)=>{const r=db.transacti
 function deleteTrack(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
 function fmt(s){if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const coverUrlCache=new Map();
+function coverMarkup(url, fallback='♫'){return url?`<div class="cover"><img src="${safe(url)}" alt="Capa do álbum" loading="lazy" decoding="async" fetchpriority="low"></div>`:`<div class="cover">${fallback}</div>`}
+function imageFileCandidate(file){return file && (file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif)$/i.test(file.name));}
+async function optimizeCover(file){try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob||file),'image/webp',0.78));}catch(_){return file;}}
+async function signedCoverUrl(path){if(!path)return null;const cached=coverUrlCache.get(path);if(cached&&cached.expires>Date.now())return cached.url;const result=await supabaseRequest('/storage/v1/object/sign/Musicas/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:authHeaders(userSession?.access_token||''),body:JSON.stringify({expiresIn:3600})});const url=result?.signedURL||result?.signedUrl;if(!url)return null;const full=url.startsWith('http')?url:SUPABASE_URL+'/storage/v1'+(url.startsWith('/')?url:'/'+url);coverUrlCache.set(path,{url:full,expires:Date.now()+3500000});return full;}
 function cloudFavoriteIds(){try{return JSON.parse(localStorage.getItem('vybe-cloud-favorites')||'[]')}catch(_){return []}}
 function isCloudFavorite(id){return cloudFavoriteIds().includes(String(id))}
 function toggleCloudFavorite(id){const ids=cloudFavoriteIds(),key=String(id),next=ids.includes(key)?ids.filter(x=>x!==key):[...ids,key];localStorage.setItem('vybe-cloud-favorites',JSON.stringify(next));render()}
@@ -337,12 +346,12 @@ function render(){
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let id=b.dataset.del;if(!confirm('Excluir esta música da biblioteca deste dispositivo?'))return;if(currentId===id){audio.pause();audio.removeAttribute('src');currentId=null;$('nowTitle').textContent='Escolha uma música';$('nowArtist').textContent='VYBE PLAYER'}await deleteTrack(id);tracks=await allTracks();render()});
   const matches=cloudTracks.filter(t=>`${t.titulo} ${t.artista||''} ${t.album_nome||''}`.toLowerCase().includes(q));
   const albumNames=[...new Set(matches.filter(t=>filter!=='favorites'||isCloudFavorite(t.id)).map(t=>(t.album_nome||'').trim()).filter(Boolean))];
-  $('cloudAlbums').innerHTML=albumNames.map(name=>{const count=matches.filter(t=>(t.album_nome||'').trim()===name&&(filter!=='favorites'||isCloudFavorite(t.id))).length;return `<article class="card"><div class="cover">▤</div><div class="track-title">${safe(name)}</div><div class="track-artist">${count} faixa(s)</div><div class="card-actions"><button class="small" data-open-album="${safe(name)}">Ver álbum</button></div></article>`}).join('');
+  $('cloudAlbums').innerHTML=albumNames.map(name=>{const albumSongs=matches.filter(t=>(t.album_nome||'').trim()===name&&(filter!=='favorites'||isCloudFavorite(t.id)));const count=albumSongs.length;const cover=albumSongs.find(t=>t.capa_url)?.capa_url;return `<article class="card">${coverMarkup(cover,'▤')}<div class="track-title">${safe(name)}</div><div class="track-artist">${count} faixa(s)</div><div class="card-actions"><button class="small" data-open-album="${safe(name)}">Ver álbum</button></div></article>`}).join('');
   $('cloudAlbumsEmpty').classList.toggle('hidden',albumNames.length>0);
   const visibleCloud=matches.filter(t=>!String(t.album_nome||'').trim()&&(filter!=='favorites'||isCloudFavorite(t.id)));
-  $('cloudTracks').innerHTML=visibleCloud.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');
+  $('cloudTracks').innerHTML=visibleCloud.map(t=>`<article class="card">${coverMarkup(t.capa_url)}<div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');
   $('cloudEmpty').classList.toggle('hidden',visibleCloud.length>0);
-  document.querySelectorAll('[data-open-album]').forEach(b=>b.onclick=()=>{const name=b.dataset.openAlbum;const songs=matches.filter(t=>(t.album_nome||'').trim()===name&&(filter!=='favorites'||isCloudFavorite(t.id)));$('cloudTracks').innerHTML=`<div class="card" style="grid-column:1/-1"><b>Álbum: ${safe(name)}</b><button class="small" id="closeAlbumView" style="float:right">Voltar aos avulsos</button></div>`+songs.map(t=>`<article class="card"><div class="cover">♫</div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');bindCloudButtons();$('closeAlbumView').onclick=()=>render();});
+  document.querySelectorAll('[data-open-album]').forEach(b=>b.onclick=()=>{const name=b.dataset.openAlbum;const songs=matches.filter(t=>(t.album_nome||'').trim()===name&&(filter!=='favorites'||isCloudFavorite(t.id)));$('cloudTracks').innerHTML=`<div class="card" style="grid-column:1/-1"><b>Álbum: ${safe(name)}</b><button class="small" id="closeAlbumView" style="float:right">Voltar aos avulsos</button></div>`+songs.map(t=>`<article class="card">${coverMarkup(t.capa_url)}<div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');bindCloudButtons();$('closeAlbumView').onclick=()=>render();});
   bindCloudButtons();
 }
 function bindCloudButtons(){
@@ -350,13 +359,19 @@ function bindCloudButtons(){
   document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadCloud(b.dataset.download));
   document.querySelectorAll('[data-cloudfav]').forEach(b=>b.onclick=()=>toggleCloudFavorite(b.dataset.cloudfav));
 }
-async function loadCloudCatalog(){
+async function loadCloudCatalog(force=false){
+  const cacheKey='vybe-cloud-catalog-v2';
+  if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000)return;}}catch(_){}}
   try{
-    const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome&ativo=eq.true&order=criado_em.desc');
-    cloudTracks=Array.isArray(rows)?rows:[];
-    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';
-    render();
-  }catch(e){$('cloudStatus').textContent='Não foi possível carregar a nuvem';$('status').textContent='Catálogo: '+e.message;}
+    // Busca apenas metadados: os arquivos de áudio nunca são baixados na abertura.
+    const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc&limit=300');
+    const catalog=Array.isArray(rows)?rows:[];
+    const paths=[...new Set(catalog.map(t=>t.capa_path).filter(Boolean))];
+    await Promise.all(paths.map(async path=>{try{const url=await signedCoverUrl(path);catalog.forEach(t=>{if(t.capa_path===path)t.capa_url=url;});}catch(_){}}));
+    cloudTracks=catalog;
+    try{localStorage.setItem(cacheKey,JSON.stringify({rows:catalog,savedAt:Date.now()}));}catch(_){/* cache opcional */}
+    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();
+  }catch(e){$('cloudStatus').textContent='Não foi possível atualizar a nuvem';if(!cloudTracks.length)$('status').textContent='Catálogo: '+e.message;}
 }
 async function getCloudUrl(id){
   const result=await supabaseRequest('/functions/v1/vybe-musica-url',{method:'POST',body:JSON.stringify({id})});
@@ -411,20 +426,22 @@ async function uploadCloudMusic(){
 }
 function audioFileCandidate(file){return file && (file.type.startsWith('audio/') || /\.(mp3|m4a|wav|flac|ogg|aac|opus)$/i.test(file.name));}
 $('cloudFolder').addEventListener('change',()=>{
- const files=Array.from($('cloudFolder').files||[]).filter(audioFileCandidate);
+ const selected=Array.from($('cloudFolder').files||[]);const files=selected.filter(audioFileCandidate);const cover=selected.find(imageFileCandidate);
  const first=$('cloudFolder').files?.[0];
  if(first){const relative=first.webkitRelativePath||first.name;const folder=relative.split('/')[0];$('folderAlbumName').value=folder||'';}
- $('folderUploadProgress').textContent=files.length?`${files.length} arquivo(s) de áudio encontrado(s). Nome do álbum sugerido: ${$('folderAlbumName').value}. Edite se desejar e confirme em Enviar pasta inteira.`:'Nenhum arquivo de áudio compatível foi encontrado na pasta.';
+ $('folderUploadProgress').textContent=files.length?`${files.length} arquivo(s) de áudio encontrado(s). ${cover?'Capa encontrada: '+cover.name+'.':'Nenhuma imagem de capa encontrada; será usada a capa padrão.'} Nome do álbum sugerido: ${$('folderAlbumName').value}. Edite se desejar e confirme em Enviar pasta inteira.`:'Nenhum arquivo de áudio compatível foi encontrado na pasta.';
 });
 async function uploadFolder(){
  if(!adminSession?.access_token){$('folderUploadProgress').textContent='Entre novamente como administrador.';return;}
- const files=Array.from($('cloudFolder').files||[]).filter(audioFileCandidate),album=$('folderAlbumName').value.trim();
+ const selected=Array.from($('cloudFolder').files||[]),files=selected.filter(audioFileCandidate),coverFile=selected.find(imageFileCandidate),album=$('folderAlbumName').value.trim();
  if(!files.length){$('folderUploadProgress').textContent='Selecione uma pasta que contenha arquivos de áudio.';return;}
  if(!album){$('folderUploadProgress').textContent='Informe o nome do álbum antes de enviar.';return;}
  if(!confirm(`Enviar ${files.length} música(s) para o álbum “${album}”?`))return;
  const btn=$('uploadFolderBtn');btn.disabled=true;const failures=[];let done=0;
  $('folderUploadProgress').textContent=`Preparando envio: 0 de ${files.length}...`;
  try{
+  let coverPath=null;
+  if(coverFile){const optimized=await optimizeCover(coverFile);coverPath='capas/'+crypto.randomUUID()+'.webp';const coverUpload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+coverPath.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':optimized.type||coverFile.type||'image/jpeg','x-upsert':'true'},body:optimized});if(!coverUpload.ok)throw new Error('Falha ao enviar capa: '+(await coverUpload.text()).slice(0,180));}
   for(const file of files){
    const title=file.name.replace(/\.[^.]+$/,'');
    try{
@@ -432,14 +449,14 @@ async function uploadFolder(){
     const path=crypto.randomUUID()+'_'+cleanName;
     const upload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':file.type||'audio/mpeg'},body:file});
     if(!upload.ok)throw new Error('Storage HTTP '+upload.status+': '+(await upload.text()).slice(0,180));
-    try{await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:$('cloudArtist').value.trim()||null,album_nome:album,storage_path:path,ativo:true})});}
+    try{await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:$('cloudArtist').value.trim()||null,album_nome:album,storage_path:path,capa_path:coverPath,ativo:true})});}
     catch(dbError){await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token}});throw new Error('Cadastro: '+dbError.message);}
    }catch(e){failures.push(`${file.name}: ${e.message}`);}
    done++;$('folderUploadProgress').textContent=`Enviando ${done} de ${files.length} — ${Math.round(done/files.length*100)}% concluído. Falhas: ${failures.length}.`;
   }
   $('folderUploadProgress').textContent=`Envio finalizado: ${done-failures.length} de ${files.length} música(s) cadastrada(s).`+(failures.length?`\nFalhas (${failures.length}):\n${failures.join('\n')}`:' Nenhuma falha.');
   $('adminMessage').textContent='Envio da pasta concluído.';
-  await loadCloudCatalog();await loadAdminCloudLibrary();
+  await loadCloudCatalog(true);await loadAdminCloudLibrary();
   if(!failures.length){$('cloudFolder').value='';}
  }finally{btn.disabled=false;}
 }
@@ -516,6 +533,6 @@ $('installAppBtn').onclick=async()=>{
   else if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){alert('O VYBE já está instalado neste dispositivo.');}
   else{alert('Para instalar o VYBE:\n• Android: abra no Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.\n• PC: abra no Chrome ou Edge e use o ícone Instalar na barra de endereço ou o menu do navegador > Instalar VYBE.');}
 };
-(async()=>{try{db=await openDB();tracks=await allTracks();render();if('storage'in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});const logged=await restoreUserSession();await validateAccess();if(!logged)showAuth();if(appAllowed===true&&logged&&!isAdminSession())await loadCloudCatalog();accessTimer=setInterval(async()=>{await validateAccess();if(appAllowed===true&&userProfile?.ativo)await loadCloudCatalog()},60000);}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
+(async()=>{try{db=await openDB();tracks=await allTracks();render();if('storage'in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});const logged=await restoreUserSession();await validateAccess();if(!logged)showAuth();if(appAllowed===true&&logged&&!isAdminSession())loadCloudCatalog().catch(()=>{});accessTimer=setInterval(async()=>{await validateAccess();if(appAllowed===true&&userProfile?.ativo)await loadCloudCatalog(true)},300000);}catch(e){$('status').textContent='Armazenamento indisponível neste navegador'}})();
 </script>
 </body></html>

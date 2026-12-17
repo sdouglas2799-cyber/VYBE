@@ -11,3 +11,11 @@ Observações para teste:
 - O envio depende das permissões já configuradas no Supabase para Storage e para a tabela vybe_musicas. Nenhuma alteração de banco de dados foi incluída.
 - Faça primeiro um teste com uma pasta pequena contendo 2 ou 3 arquivos de áudio.
 - Favoritos de músicas da nuvem são locais ao navegador/dispositivo; não sincronizam entre contas ou aparelhos nesta versão.
+
+
+ATUALIZAÇÃO — CAPAS AUTOMÁTICAS E CARREGAMENTO
+- Ao enviar uma pasta, o VYBE procura uma imagem JPG, PNG, WEBP ou GIF dentro dela e usa essa imagem como capa do álbum.
+- A imagem é reduzida para até 512 px e convertida para WEBP antes do envio, quando o navegador oferece suporte.
+- As capas são carregadas sob demanda (lazy loading); as músicas não são baixadas ao abrir a tela. O catálogo guarda metadados em cache local por até 5 minutos.
+- IMPORTANTE: antes de publicar esta versão, execute o arquivo SQL_CAPAS_E_DESEMPENHO.sql no SQL Editor do Supabase. Ele adiciona a coluna opcional capa_path sem apagar dados.
+- A exibição das capas depende de a política de leitura do bucket privado Musicas permitir a criação de URL assinada para o usuário autenticado. Não torne o bucket público.

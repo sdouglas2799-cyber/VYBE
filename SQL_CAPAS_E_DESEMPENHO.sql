@@ -1,10 +1,32 @@
--- VYBE: suporte a capas automáticas de álbuns.
--- Execute no SQL Editor do Supabase antes de publicar esta versão.
--- Não apaga nem altera músicas existentes; a coluna é opcional.
+-- VYBE: suporte a capas automáticas de álbuns e correção do erro 403 no upload.
+-- Execute este arquivo no SQL Editor do Supabase usando uma conta proprietária do projeto.
+-- Não apaga músicas nem arquivos existentes.
+
 ALTER TABLE public.vybe_musicas
   ADD COLUMN IF NOT EXISTS capa_path TEXT;
 
--- As capas são salvas no bucket existente "Musicas", na pasta "capas/".
--- O aplicativo solicita URLs temporárias de leitura usando a sessão do usuário.
--- Mantenha as políticas de leitura do bucket alinhadas às políticas já usadas
--- para a biblioteca musical; não torne o bucket público apenas para exibir capas.
+-- Autoriza SOMENTE a conta administrativa do VYBE a inserir imagens no bucket Musicas.
+-- O bucket permanece privado. A política não libera uploads para usuários comuns.
+DROP POLICY IF EXISTS "Admin envia capas Musicas VYBE" ON storage.objects;
+CREATE POLICY "Admin envia capas Musicas VYBE"
+ON storage.objects
+FOR INSERT
+TO authenticated
+WITH CHECK (
+  bucket_id = 'Musicas'
+  AND auth.uid() = '58d327b0-155b-4f04-a92b-24d917d9ecba'::uuid
+);
+
+-- Permite que o administrador obtenha URLs assinadas das capas do bucket privado.
+DROP POLICY IF EXISTS "Admin consulta capas Musicas VYBE" ON storage.objects;
+CREATE POLICY "Admin consulta capas Musicas VYBE"
+ON storage.objects
+FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'Musicas'
+  AND auth.uid() = '58d327b0-155b-4f04-a92b-24d917d9ecba'::uuid
+);
+
+-- Observação: o aplicativo gera um caminho aleatório para cada capa e não sobrescreve arquivos.
+-- Por isso, a política de UPDATE não é necessária. Mantenha as políticas existentes de áudio.

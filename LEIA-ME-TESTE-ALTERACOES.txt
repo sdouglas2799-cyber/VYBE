@@ -19,3 +19,10 @@ ATUALIZAÇÃO — CAPAS AUTOMÁTICAS E CARREGAMENTO
 - As capas são carregadas sob demanda (lazy loading); as músicas não são baixadas ao abrir a tela. O catálogo guarda metadados em cache local por até 5 minutos.
 - IMPORTANTE: antes de publicar esta versão, execute o arquivo SQL_CAPAS_E_DESEMPENHO.sql no SQL Editor do Supabase. Ele adiciona a coluna opcional capa_path sem apagar dados.
 - A exibição das capas depende de a política de leitura do bucket privado Musicas permitir a criação de URL assinada para o usuário autenticado. Não torne o bucket público.
+
+
+CORREÇÃO DO ERRO 403 — UPLOAD DE CAPA
+- Execute SQL_CAPAS_E_DESEMPENHO.sql no SQL Editor do Supabase antes de testar o envio de pastas.
+- A política autoriza somente o UUID administrativo configurado no aplicativo a enviar/consultar capas no bucket privado Musicas.
+- Não torne o bucket público e não compartilhe a chave service_role.
+- O envio de pasta agora também aceita o campo de álbum vazio; nesse caso, as faixas são cadastradas como músicas avulsas.

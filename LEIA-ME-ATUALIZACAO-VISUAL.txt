@@ -1,0 +1,16 @@
+ATUALIZAÇÃO VISUAL VYBE — 18/12/2026
+
+Esta versão aplica uma nova organização visual inspirada na imagem de referência enviada:
+- Navegação lateral no computador e navegação horizontal no celular.
+- Identidade visual preta, roxa e violeta preservada.
+- Banner principal e cartões de planos organizados em destaque.
+- Áreas reservadas para VYBE FM e Momento de Fé (não ativadas nesta etapa).
+- Músicas do momento e álbuns em trilhos horizontais com rolagem.
+- Player fixo mantido, incluindo controles de faixa, progresso e volume.
+- Biblioteca, playlists, autenticação, painel administrativo, Supabase e funções existentes preservados.
+
+IMPORTANTE:
+- Não foram alteradas tabelas SQL, credenciais ou regras de planos/pagamentos.
+- VYBE FM e Momento de Fé são somente espaços visuais reservados; não possuem reprodução ou conteúdo ativo.
+- O cache do Service Worker foi atualizado para v18 para solicitar a nova interface aos dispositivos.
+- Teste em computador e celular. No celular, a navegação passa para uma barra horizontal no topo.

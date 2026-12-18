@@ -114,7 +114,8 @@
 </footer>
 <audio id="audio" preload="metadata"></audio>
 <script>
-const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all', previewStopAt=null, playQueue=[], playQueueIndex=-1;
+const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all', previewStopAt=null, playQueue=[], playQueueIndex=-1, playbackRequest=0;
+const cloudUrlCache=new Map();
 const $=id=>document.getElementById(id), audio=$('audio');
 const volumeSlider=$('volumeSlider'), volumeValue=$('volumeValue'), muteVolume=$('muteVolume');
 let lastVolume=Number(localStorage.getItem('vybe-volume') ?? 1);
@@ -368,10 +369,12 @@ function openPlaylist(id,downloaded){const favorites=id==='__favorites__';const 
 function playAlbum(name){const songs=cloudTracks.filter(t=>(t.album_nome||'').trim()===name);startQueue(songs.map(t=>String(t.id)));}
 async function startQueue(ids){playQueue=(ids||[]).map(String);playQueueIndex=0;if(playQueue.length)await playQueueCurrent();}
 async function playQueueCurrent(){const id=playQueue[playQueueIndex];if(!id)return;const offline=tracks.find(t=>String(t.cloudId)===String(id)&&t.file?.size>0);if(offline)await play(offline.id);else await playCloud(id);}
-function queueNext(){if(playQueueIndex>=0&&playQueueIndex<playQueue.length-1){playQueueIndex++;playQueueCurrent();return true}return false}
-function queuePrevious(){if(playQueueIndex>0){playQueueIndex--;playQueueCurrent();return true}return false}
-function queueTrackFor(t){const id=String(t.id);if(playQueue.includes(id)){playQueueIndex=playQueue.indexOf(id);playQueueCurrent();return}if((t.album_nome||'').trim())playQueue=cloudTracks.filter(x=>(x.album_nome||'').trim()===(t.album_nome||'').trim()).map(x=>String(x.id));else playQueue=cloudTracks.filter(x=>!(x.album_nome||'').trim()).map(x=>String(x.id));playQueueIndex=Math.max(0,playQueue.indexOf(id));playQueueCurrent();}
-function updateMediaSession(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t.titulo||t.name||'VYBE',artist:t.artista||t.artist||'VYBE',album:t.album_nome||'VYBE',artwork:t.capa_url?[{src:t.capa_url,sizes:'512x512',type:'image/jpeg'}]:[]});navigator.mediaSession.setActionHandler('play',()=>audio.play().then(()=>$('toggle').textContent='Ⅱ').catch(()=>{}));navigator.mediaSession.setActionHandler('pause',()=>{audio.pause();$('toggle').textContent='▶'});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(!queuePrevious())audio.currentTime=0});navigator.mediaSession.setActionHandler('nexttrack',()=>{if(!queueNext())$('status').textContent='Fim da fila.'});navigator.mediaSession.setActionHandler('seekbackward',d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||10))});navigator.mediaSession.setActionHandler('seekforward',d=>{audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(d.seekOffset||10))});}catch(e){console.warn('Media Session indisponível',e)}}
+async function queueNext(){if(playQueueIndex>=0&&playQueueIndex<playQueue.length-1){playQueueIndex++;await playQueueCurrent();return true}return false}
+async function queuePrevious(){if(playQueueIndex>0){playQueueIndex--;await playQueueCurrent();return true}return false}
+async function queueTrackFor(t){const id=String(t.id);if(playQueue.includes(id)){playQueueIndex=playQueue.indexOf(id);await playQueueCurrent();return}if((t.album_nome||'').trim())playQueue=cloudTracks.filter(x=>(x.album_nome||'').trim()===(t.album_nome||'').trim()).map(x=>String(x.id));else playQueue=cloudTracks.filter(x=>!(x.album_nome||'').trim()).map(x=>String(x.id));playQueueIndex=Math.max(0,playQueue.indexOf(id));await playQueueCurrent();}
+function updateMediaSession(t){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t.titulo||t.name||'VYBE',artist:t.artista||t.artist||'VYBE',album:t.album_nome||'VYBE',artwork:t.capa_url?[{src:t.capa_url,sizes:'512x512',type:'image/jpeg'}]:[]});navigator.mediaSession.setActionHandler('play',()=>{audio.play().then(()=>$('toggle').textContent='Ⅱ').catch(e=>{$('status').textContent='Toque em reproduzir para continuar.'})});navigator.mediaSession.setActionHandler('pause',()=>{audio.pause();$('toggle').textContent='▶'});navigator.mediaSession.setActionHandler('previoustrack',async()=>{if(!await queuePrevious())audio.currentTime=0});navigator.mediaSession.setActionHandler('nexttrack',async()=>{if(!await queueNext())$('status').textContent='Fim da fila.'});/* Não registrar seekbackward/seekforward: no iOS eles substituem os botões de faixa por saltos de 10 segundos. */try{navigator.mediaSession.setActionHandler('seekbackward',null);navigator.mediaSession.setActionHandler('seekforward',null);navigator.mediaSession.setActionHandler('seekto',null)}catch(_){}}
+catch(e){console.warn('Media Session indisponível',e)}}
+async function prepareNextQueueUrl(){const nextId=playQueue[playQueueIndex+1];if(!nextId||cloudUrlCache.has(nextId))return;if(tracks.some(t=>String(t.cloudId)===String(nextId)&&t.file?.size>0))return;try{const url=await getCloudUrl(nextId);cloudUrlCache.set(nextId,url)}catch(e){console.warn('Não foi possível preparar a próxima faixa',e)}}
 audio.addEventListener('play',()=>{if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing'});audio.addEventListener('pause',()=>{if('mediaSession' in navigator)navigator.mediaSession.playbackState='paused'});
 function bindCloudButtons(){
   document.querySelectorAll('[data-cloudplay]').forEach(b=>b.onclick=()=>{const t=cloudTracks.find(x=>String(x.id)===String(b.dataset.cloudplay));if(t)queueTrackFor(t)});
@@ -402,16 +405,22 @@ async function getCloudUrl(id){
 async function playCloud(id){
   if(!userProfile?.ativo){$('status').textContent='Entre na sua conta para ouvir.';showAuth();return}
   if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}
-  const t=cloudTracks.find(x=>x.id===id);if(!t)return;
+  const t=cloudTracks.find(x=>String(x.id)===String(id));if(!t)return;
+  const request=++playbackRequest;
   try{
     $('status').textContent='Preparando reprodução...';
-    const url=await getCloudUrl(id);
+    /* A URL da próxima faixa é preparada enquanto a atual toca. Isso evita depender de uma nova busca de rede no exato momento em que o iPhone/Android recebe o comando de próxima faixa em segundo plano. */
+    let url=cloudUrlCache.get(String(id));cloudUrlCache.delete(String(id));if(!url)url=await getCloudUrl(id);
+    if(request!==playbackRequest)return;
     if(currentUrl)URL.revokeObjectURL(currentUrl);
-    currentUrl=null;previewStopAt=null;currentId='cloud:'+id;audio.src=url;
-    await audio.play();
-    $('nowTitle').textContent=t.titulo;$('nowArtist').textContent=t.artista||'Biblioteca VYBE';
-    $('status').textContent='Reproduzindo da nuvem';$('toggle').textContent='Ⅱ';updateMediaSession(t);countSongAndMaybeAd();
-  }catch(e){$('status').textContent='Não foi possível tocar: '+e.message;}
+    audio.pause();audio.removeAttribute('src');audio.load();
+    currentUrl=null;previewStopAt=null;currentId='cloud:'+id;
+    $('nowTitle').textContent=t.titulo;$('nowArtist').textContent=t.artista||'Biblioteca VYBE';updateMediaSession(t);
+    audio.src=url;audio.load();await audio.play();
+    if(request!==playbackRequest)return;
+    $('status').textContent='Reproduzindo da nuvem';$('toggle').textContent='Ⅱ';countSongAndMaybeAd();
+    prepareNextQueueUrl();
+  }catch(e){if(request===playbackRequest){$('status').textContent='Não foi possível tocar: '+(e?.message||'erro de reprodução');$('toggle').textContent='▶';}}
 }
 async function downloadCloud(id){
   if(!userProfile?.ativo){$('status').textContent='Entre na sua conta para baixar.';showAuth();return}
@@ -553,7 +562,7 @@ $('search').oninput=render;
 $('createPlaylistBtn').onclick=()=>{if(!userProfile?.ativo){showAuth();$('status').textContent='Entre na sua conta para criar playlists.';return}const name=prompt('Qual será o título da sua playlist?');if(!name?.trim())return;const lists=getPlaylists();lists.push({id:crypto.randomUUID(),name:name.trim(),ids:[]});savePlaylists(lists);render();$('status').textContent='Playlist criada. Use ＋ Playlist nas músicas para adicionar faixas.'};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('toggle').onclick=()=>{if(appAllowed!==true)return;if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};
-$('prev').onclick=()=>{if(!queuePrevious()){audio.currentTime=0}};$('next').onclick=()=>{if(!queueNext())$('status').textContent='Fim da fila.'};audio.onended=()=>{if(!queueNext())$('status').textContent='Reprodução concluída.'};audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
+$('prev').onclick=async()=>{if(!await queuePrevious())audio.currentTime=0};$('next').onclick=async()=>{if(!await queueNext())$('status').textContent='Fim da fila.'};audio.onended=async()=>{if(!await queueNext())$('status').textContent='Reprodução concluída.'};audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
 $('seek').onclick=e=>{if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration}};
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{selectedPlan=b.dataset.plan;document.querySelectorAll('[data-plan]').forEach(x=>x.classList.toggle('selected',x===b))});
 $('signupBtn').onclick=signUpUser;$('signinBtn').onclick=signInUser;$('backHome').onclick=()=>{hideAuth();$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden')};$('sendPlanRequest').onclick=sendPlanRequest;$('requestUnblockBtn').onclick=()=>{if(!$('userMessageSubject'))return;$('userMessageSubject').value='Solicitação de liberação de acesso';$('userMessageBody').value='Olá! Meu acesso ao VYBE está suspenso. Solicito a análise e orientação para liberação do meu acesso.';$('userMessageStatus').textContent='Preencha ou revise a mensagem e toque em Enviar mensagem.';$('userMessageSubject').scrollIntoView({behavior:'smooth',block:'center'});};$('sendFriendInvite').onclick=sendFriendInvite;$('sendUserMessage').onclick=sendUserMessage;$('refreshAdminUsers').onclick=loadAdminUsers;$('addPayment').onclick=addAdminPayment;$('accountLogout').onclick=logoutUser;$('accountOpen').onclick=()=>{if(userProfile){$('authOverlay').classList.remove('hidden');showAccountPanel();}else{$('authTitle').textContent='Bem-vindo ao VYBE';$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden');showAuth()}};

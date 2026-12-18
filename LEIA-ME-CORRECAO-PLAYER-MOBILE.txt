@@ -1,0 +1,14 @@
+CORREÇÃO DO PLAYER MOBILE — VYBE
+
+Esta versão contém ajustes focados no player em celulares:
+
+1. Remove os comandos de avanço/retrocesso de 10 segundos da Media Session para priorizar os comandos de faixa anterior/próxima na tela bloqueada do iPhone e nos controles compatíveis do Android.
+2. Aguarda a troca de faixa terminar nos controles do player e no evento de fim da música.
+3. Atualiza os metadados da faixa no controle de mídia do sistema.
+4. Prepara antecipadamente os endereços das faixas vizinhas da fila para reduzir a dependência de uma nova consulta de rede no instante da troca em segundo plano.
+5. Invalida o cache antigo do aplicativo pelo novo identificador do Service Worker.
+
+IMPORTANTE:
+- A reprodução em segundo plano depende do suporte e das políticas do navegador e do sistema operacional. iOS/Safari e Android podem suspender páginas ou limitar reprodução automática em determinadas condições.
+- Esta versão foi validada quanto à sintaxe JavaScript e integridade do ZIP. É necessário testar em aparelhos reais, com o app instalado/aberto, tela bloqueada e Bluetooth.
+- Os arquivos SQL, regras e configurações dos planos/assinaturas não foram alterados nesta correção.

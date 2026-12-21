@@ -135,7 +135,73 @@
     .collection-track-row .small{width:100%;padding:7px 9px;font-size:11px}
     @media(max-width:650px){#playlists>.playlist-card{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:9px}#playlists>.playlist-card .cover{width:42px;height:42px}#playlists>.playlist-card .card-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}#playlists>.playlist-card .small{min-width:58px}.collection-track-row{grid-template-columns:42px minmax(0,1fr) 112px;gap:8px;padding:9px}.collection-track-row .cover{width:42px;height:42px}.collection-track-row .small{font-size:10px;padding:6px 5px}.collection-album-card{width:145px;flex-basis:145px}}
 
-  </style>
+  
+/* VYBE mobile navigation: show the complete library menu without horizontal clipping. */
+@media (max-width: 650px) {
+  .vybe-sidebar {
+    position: sticky;
+    top: 0;
+    inset: auto;
+    z-index: 20;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px 8px;
+    overflow: visible;
+    white-space: normal;
+    border-right: 0;
+    border-bottom: 1px solid #38224e;
+    background: #100b19f5;
+    backdrop-filter: blur(14px);
+  }
+  .vybe-sidebar .side-brand {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0 0 2px;
+    font-size: 17px;
+    gap: 8px;
+  }
+  .vybe-sidebar .side-logo { width: 30px; height: 30px; font-size: 18px; }
+  .vybe-sidebar .side-label {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 3px 2px 1px;
+    font-size: 9px;
+  }
+  .vybe-sidebar .side-link {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 9px;
+    gap: 7px;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex: initial;
+  }
+  .vybe-sidebar .side-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .vybe-sidebar .side-link em { display: none; }
+  .vybe-sidebar .side-special-label { margin-top: 5px; }
+  .vybe-sidebar .side-footer { display: none; }
+  .app { width: 100%; max-width: none; margin: 0; padding: 12px 12px calc(175px + env(safe-area-inset-bottom, 0px)); }
+  .top { gap: 8px; flex-wrap: wrap; align-items: center; }
+}
+@media (max-width: 380px) {
+  .vybe-sidebar { padding-left: 9px; padding-right: 9px; gap: 4px 6px; }
+  .vybe-sidebar .side-link { min-height: 36px; padding: 7px; font-size: 11px; }
+}
+
+</style>
 </head>
 <body>
 <aside class="vybe-sidebar" aria-label="Navegação principal">

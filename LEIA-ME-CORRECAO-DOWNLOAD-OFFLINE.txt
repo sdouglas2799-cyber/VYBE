@@ -1,0 +1,25 @@
+VYBE — CORREÇÃO DE DOWNLOADS E BIBLIOTECA OFFLINE
+
+O que mudou nesta versão:
+- Corrigida a geração do identificador local de cada faixa: cloud-offline:<usuário>:<música>. Isso evita depender de uma variável externa chamada offlineId e evita colisões entre contas no mesmo aparelho.
+- Downloads individuais agora validam resposta e arquivo recebido, evitam downloads duplicados simultâneos e mostram mensagens de erro mais claras.
+- Download de álbuns usa lotes de até 3 faixas em paralelo, informa o progresso e registra a pasta com capa e identificação.
+- A pasta de álbuns e os downloads individuais são persistidos no IndexedDB/localStorage do aparelho. O aplicativo solicita armazenamento persistente ao navegador quando suportado.
+- Curtir uma faixa em Basic Estudante, Intermediário ou Premium também prepara uma cópia offline. Curtidas antigas são sincronizadas quando o catálogo é carregado com internet. Isso não adiciona a faixa a playlists.
+- O plano Basic — Estudantes passa a permitir downloads offline. O plano Gratuito continua sem downloads.
+- O player prioriza a faixa local quando ela já foi baixada.
+- O cache do Service Worker foi atualizado para v22 para evitar reutilizar o script antigo com o erro anterior.
+
+IMPORTANTE SOBRE USO SEM INTERNET:
+- O primeiro login/validação e o primeiro download precisam de internet.
+- Depois de baixados, os arquivos de áudio e capas ficam armazenados neste aparelho e podem ser reproduzidos offline enquanto os dados do navegador/app não forem apagados.
+- A disponibilidade offline depende do espaço do dispositivo e das políticas do navegador. O VYBE solicita armazenamento persistente, mas o sistema operacional ainda pode permitir que o usuário limpe os dados do app.
+- O usuário continua podendo remover músicas ou álbuns manualmente. O aplicativo não remove downloads automaticamente.
+- Para reproduzir offline, abra o VYBE instalado no mesmo aparelho e navegador em que os arquivos foram baixados.
+
+TESTES RECOMENDADOS:
+1. Em Basic Estudante, baixar uma música e confirmar que aparece em Músicas Offline.
+2. Baixar um álbum completo e conferir a pasta com capa e todas as faixas.
+3. Ativar modo avião, fechar e reabrir o app e reproduzir a faixa baixada.
+4. Curtir uma música com internet, aguardar a cópia offline e testar sem internet.
+5. Repetir em Android, iPhone e PC; verificar espaço disponível e permissões de armazenamento.

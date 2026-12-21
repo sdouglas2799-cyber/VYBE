@@ -233,7 +233,7 @@
     <div class="plans-home-head"><div><div class="sub">ESCOLHA SUA EXPERIÊNCIA</div><h2>Conheça os planos VYBE</h2></div><span>Toque para saber mais</span></div>
     <div class="plans-home-grid">
       <button class="home-plan" type="button" data-plan-banner="gratuito"><strong>GRATUITO</strong><b>R$ 0,00</b><small>Somente online · sem downloads offline · pode conter anúncios</small><span>Conhecer plano →</span></button>
-      <button class="home-plan" type="button" data-plan-banner="basic"><strong>BASIC — ESTUDANTES</strong><b>R$ 10,90</b><small>Mensal · Pode conter anúncios · Somente online</small><span>Conhecer plano →</span></button>
+      <button class="home-plan" type="button" data-plan-banner="basic"><strong>BASIC — ESTUDANTES</strong><b>R$ 10,90</b><small>Mensal · Pode conter anúncios · Downloads offline</small><span>Conhecer plano →</span></button>
       <button class="home-plan" type="button" data-plan-banner="intermediario"><strong>INTERMEDIÁRIO</strong><b>R$ 19,90</b><small>Mensal · Você + 1 parceiro (2 usuários)</small><span>Conhecer plano →</span></button>
       <button class="home-plan premium-plan" type="button" data-plan-banner="premium"><strong>PREMIUM</strong><b>R$ 29,90</b><small>Mensal · Você + 2 pessoas (3 usuários)</small><span>Conhecer plano →</span></button>
     </div>
@@ -269,7 +269,7 @@
   <p class="notice">As playlists e favoritas ficam salvas neste dispositivo. Para ouvir sem internet, baixe as músicas pelo botão Baixar no próprio VYBE. O computador não importa músicas locais automaticamente.</p>
 </div>
 
-<div class="overlay" id="authOverlay"><section class="dialog"><button class="back-link" id="backHome">← Voltar para o VYBE</button><h2 id="authTitle">Bem-vindo ao VYBE</h2><p>Entre na sua conta ou crie seu cadastro e escolha seu plano.</p><div id="authForm"><input id="userName" placeholder="Seu nome" autocomplete="name"><input id="userEmail" type="email" placeholder="E-mail" autocomplete="email"><input id="userPassword" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><div id="planChoices" class="plan-grid"><button type="button" class="plan-option selected" data-plan="gratuito"><strong>Gratuito</strong><span>R$ 0,00 • somente online • sem downloads offline • pode conter anúncios</span></button><button type="button" class="plan-option" data-plan="basic"><strong>Basic — Estudantes</strong><span>R$ 10,90/mês • pode conter anúncios • somente online</span></button><button type="button" class="plan-option" data-plan="intermediario"><strong>Intermediário</strong><span>R$ 19,90/mês • você + 1 parceiro (2 usuários)</span></button><button type="button" class="plan-option" data-plan="premium"><strong>Premium</strong><span>R$ 29,90/mês • você + 2 pessoas (3 usuários)</span></button></div><div class="dialog-actions"><button class="primary" id="signupBtn">Criar conta</button><button id="signinBtn">Entrar</button></div><p class="notice">Os planos pagos são mensais. A liberação acontece após a confirmação manual do pagamento pela administração. A confirmação do e-mail é necessária.</p></div><div id="accountPanel" class="account-panel hidden"><p id="accountSummary"></p><p id="planExpiryNotice" class="notice" role="status" aria-live="polite"></p><h3>Solicitar mudança de plano</h3><p>Escolha o plano desejado e envie sua solicitação para a administração.</p><select id="requestedPlan"><option value="gratuito">Gratuito</option><option value="basic">Basic — Estudantes</option><option value="intermediario">Intermediário</option><option value="premium">Premium</option></select><textarea id="requestMessage" rows="3" placeholder="Mensagem para a administração (opcional)"></textarea><div class="dialog-actions"><button class="primary" id="sendPlanRequest">Enviar solicitação</button><button id="accountLogout">Sair da conta</button></div><p id="requestStatus" class="notice" role="status"></p><button type="button" id="requestUnblockBtn" class="primary hidden">Solicitar liberação do meu acesso</button>
+<div class="overlay" id="authOverlay"><section class="dialog"><button class="back-link" id="backHome">← Voltar para o VYBE</button><h2 id="authTitle">Bem-vindo ao VYBE</h2><p>Entre na sua conta ou crie seu cadastro e escolha seu plano.</p><div id="authForm"><input id="userName" placeholder="Seu nome" autocomplete="name"><input id="userEmail" type="email" placeholder="E-mail" autocomplete="email"><input id="userPassword" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><div id="planChoices" class="plan-grid"><button type="button" class="plan-option selected" data-plan="gratuito"><strong>Gratuito</strong><span>R$ 0,00 • somente online • sem downloads offline • pode conter anúncios</span></button><button type="button" class="plan-option" data-plan="basic"><strong>Basic — Estudantes</strong><span>R$ 10,90/mês • pode conter anúncios • inclui downloads offline</span></button><button type="button" class="plan-option" data-plan="intermediario"><strong>Intermediário</strong><span>R$ 19,90/mês • você + 1 parceiro (2 usuários)</span></button><button type="button" class="plan-option" data-plan="premium"><strong>Premium</strong><span>R$ 29,90/mês • você + 2 pessoas (3 usuários)</span></button></div><div class="dialog-actions"><button class="primary" id="signupBtn">Criar conta</button><button id="signinBtn">Entrar</button></div><p class="notice">Os planos pagos são mensais. A liberação acontece após a confirmação manual do pagamento pela administração. A confirmação do e-mail é necessária.</p></div><div id="accountPanel" class="account-panel hidden"><p id="accountSummary"></p><p id="planExpiryNotice" class="notice" role="status" aria-live="polite"></p><h3>Solicitar mudança de plano</h3><p>Escolha o plano desejado e envie sua solicitação para a administração.</p><select id="requestedPlan"><option value="gratuito">Gratuito</option><option value="basic">Basic — Estudantes</option><option value="intermediario">Intermediário</option><option value="premium">Premium</option></select><textarea id="requestMessage" rows="3" placeholder="Mensagem para a administração (opcional)"></textarea><div class="dialog-actions"><button class="primary" id="sendPlanRequest">Enviar solicitação</button><button id="accountLogout">Sair da conta</button></div><p id="requestStatus" class="notice" role="status"></p><button type="button" id="requestUnblockBtn" class="primary hidden">Solicitar liberação do meu acesso</button>
 <div class="friend-share"><h3>Compartilhar seu plano</h3><p>Intermediário: 1 parceiro. Premium: até 2 pessoas. Informe o e-mail de cada convidado; a administração acompanhará os convites.</p><div class="admin-form"><input id="friendEmail" type="email" placeholder="E-mail do seu amigo"><button class="primary" id="sendFriendInvite">Registrar amigo</button><p id="friendStatus" class="notice" role="status"></p></div></div>
 <div class="friend-share"><h3>Falar com a administração</h3><div class="admin-form"><input id="userMessageSubject" placeholder="Assunto"><textarea id="userMessageBody" rows="3" placeholder="Escreva sua mensagem"></textarea><button class="primary" id="sendUserMessage">Enviar mensagem</button><p id="userMessageStatus" class="notice" role="status"></p></div></div>
 </div><div class="admin-status" id="authMessage" role="status"></div></section></div>
@@ -517,7 +517,7 @@ function refreshCurrentLibraryView(){if(activeAlbumName){renderAlbumView(activeA
 function cloudFavoriteIds(){try{const key='vybe-cloud-favorites:'+playlistOwner();let saved=localStorage.getItem(key);if(saved===null){saved=localStorage.getItem('vybe-cloud-favorites')||'[]';localStorage.setItem(key,saved)}return JSON.parse(saved)}catch(_){return []}}
 function playlistOwner(){return userSession?.user?.id||'visitante'}
 function isCloudFavorite(id){return cloudFavoriteIds().includes(String(id))}
-function toggleCloudFavorite(id){const ids=cloudFavoriteIds(),key=String(id),next=ids.includes(key)?ids.filter(x=>x!==key):[...ids,key];localStorage.setItem('vybe-cloud-favorites:'+playlistOwner(),JSON.stringify(next));refreshCurrentLibraryView()}
+async function toggleCloudFavorite(id){const ids=cloudFavoriteIds(),key=String(id),adding=!ids.includes(key),next=adding?[...ids,key]:ids.filter(x=>x!==key);localStorage.setItem('vybe-cloud-favorites:'+playlistOwner(),JSON.stringify(next));refreshCurrentLibraryView();if(adding&&userProfile?.ativo&&['basic','intermediario','premium'].includes(userProfile.plano)&&appAllowed===true){$('status').textContent='Curtida salva. Preparando cópia offline...';const result=await downloadCloud(key,{silent:true});$('status').textContent=result.ok?'Curtida salva e música disponível offline.':'Curtida salva; download offline não concluído: '+(result.error||'tente novamente.');}}
 function playlistStoreKey(){return 'vybe-playlists:'+playlistOwner()}
 function getPlaylists(){try{return JSON.parse(localStorage.getItem(playlistStoreKey())||'[]')}catch(_){return []}}
 function savePlaylists(items){localStorage.setItem(playlistStoreKey(),JSON.stringify(items))}
@@ -542,29 +542,36 @@ function render(){
   document.querySelectorAll('[data-open-album]').forEach(b=>{const open= e=>{e.preventDefault();e.stopPropagation();renderAlbumView(b.dataset.openAlbum);};b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){open(e);}};});
   bindCloudButtons();
 }
-function renderAlbumView(name){activeAlbumName=name;const songs=cloudTracks.filter(t=>(t.album_nome||'').trim()===name);const artist=songs.find(t=>t.artista)?.artista||'Artista desconhecido';const cover=songs.find(t=>t.capa_url)?.capa_url;const liked=songs.length>0&&songs.every(t=>isCloudFavorite(t.id));$('cloudTracks').style.display='flex';$('cloudTracks').classList.add('album-track-list');$('cloudTracks').innerHTML=`<section class="card album-hero">${coverMarkup(cover,'▤')}<div style="flex:1;min-width:0"><div class="track-artist">${safe(artist)}</div><h2 style="margin:5px 0">${safe(name)}</h2><div class="track-artist">${songs.length} faixa(s)</div><div class="card-actions"><button class="small play" data-play-album="${safe(name)}" aria-label="Reproduzir álbum" title="Reproduzir álbum">▶</button><button class="small" id="likeAlbum" aria-label="Curtir álbum" title="Curtir álbum">${liked?'♥':'♡'}</button><button class="small" id="downloadAlbum" aria-label="Baixar álbum" title="Baixar álbum">↓</button></div></div></section><button class="small" id="closeAlbumView" style="align-self:flex-start">← Voltar aos álbuns</button>`+songs.map(t=>`<article class="card album-track-row">${coverMarkup(t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div></div>${cloudActions(t)}</article>`).join('');bindCloudButtons();$('closeAlbumView').onclick=()=>{activeAlbumName=null;render()};$('likeAlbum').onclick=()=>{const ids=cloudFavoriteIds(),all=songs.every(t=>ids.includes(String(t.id))),next=all?ids.filter(id=>!songs.some(t=>String(t.id)===id)):[...new Set([...ids,...songs.map(t=>String(t.id))])];localStorage.setItem('vybe-cloud-favorites:'+playlistOwner(),JSON.stringify(next));renderAlbumView(name);};$('downloadAlbum').onclick=()=>downloadAlbum(name);}
+function renderAlbumView(name){activeAlbumName=name;const songs=cloudTracks.filter(t=>(t.album_nome||'').trim()===name);const artist=songs.find(t=>t.artista)?.artista||'Artista desconhecido';const cover=songs.find(t=>t.capa_url)?.capa_url;const liked=songs.length>0&&songs.every(t=>isCloudFavorite(t.id));$('cloudTracks').style.display='flex';$('cloudTracks').classList.add('album-track-list');$('cloudTracks').innerHTML=`<section class="card album-hero">${coverMarkup(cover,'▤')}<div style="flex:1;min-width:0"><div class="track-artist">${safe(artist)}</div><h2 style="margin:5px 0">${safe(name)}</h2><div class="track-artist">${songs.length} faixa(s)</div><div class="card-actions"><button class="small play" data-play-album="${safe(name)}" aria-label="Reproduzir álbum" title="Reproduzir álbum">▶</button><button class="small" id="likeAlbum" aria-label="Curtir álbum" title="Curtir álbum">${liked?'♥':'♡'}</button><button class="small" id="downloadAlbum" aria-label="Baixar álbum" title="Baixar álbum">↓</button></div></div></section><button class="small" id="closeAlbumView" style="align-self:flex-start">← Voltar aos álbuns</button>`+songs.map(t=>`<article class="card album-track-row">${coverMarkup(t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div></div>${cloudActions(t)}</article>`).join('');bindCloudButtons();$('closeAlbumView').onclick=()=>{activeAlbumName=null;render()};$('likeAlbum').onclick=()=>{const ids=cloudFavoriteIds(),all=songs.every(t=>ids.includes(String(t.id))),next=all?ids.filter(id=>!songs.some(t=>String(t.id)===id)):[...new Set([...ids,...songs.map(t=>String(t.id))])];localStorage.setItem('vybe-cloud-favorites:'+playlistOwner(),JSON.stringify(next));renderAlbumView(name);if(!all&&userProfile?.ativo&&['basic','intermediario','premium'].includes(userProfile.plano)&&appAllowed===true)downloadAlbum(name);};$('downloadAlbum').onclick=()=>downloadAlbum(name);}
 async function downloadAlbum(name){
   const songs=cloudTracks.filter(t=>(t.album_nome||'').trim()===name);if(!songs.length)return;
+  if(!canUseOfflineDownloads())return;
   const first=songs.find(t=>t.capa_url)||songs[0];
   const coverData=first.capa_url?await coverAsOfflineData(first.capa_url):null;
-  const folder={name,artist:first.artista||'Artista desconhecido',cover:coverData||first.capa_url||null,ids:songs.map(t=>String(t.id)),savedAt:Date.now()};
-  const key='vybe-offline-albums';let folders=[];try{folders=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
-  folders=folders.filter(f=>f.name!==name);folders.push(folder);try{localStorage.setItem(key,JSON.stringify(folders));}catch(_){$('status').textContent='Pouco espaço para salvar a capa offline; o álbum continuará sendo baixado.';}
-  let completed=0;
-  for(let i=0;i<songs.length;i+=2){
-    const batch=songs.slice(i,i+2);
-    const results=await Promise.all(batch.map(t=>downloadCloud(t.id,{silent:true,album:folder})));
-    if(results.some(ok=>!ok)){let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){};localStorage.setItem(key,JSON.stringify(saved.filter(f=>f.name!==name)));return;}
-    completed+=batch.length;$('status').textContent=`Baixando álbum ${name}: ${Math.min(completed,songs.length)}/${songs.length}`;
+  const folder={id:'album:'+playlistOwner()+':'+name,name,artist:first.artista||'Artista desconhecido',cover:coverData||null,ids:songs.map(t=>String(t.id)),savedAt:Date.now(),ownerId:playlistOwner()};
+  const key=offlineAlbumStoreKey();let folders=[];try{folders=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}
+  folders=folders.filter(f=>f.id!==folder.id);folders.push(folder);
+  try{localStorage.setItem(key,JSON.stringify(folders));}catch(_){$('status').textContent='Não foi possível salvar os dados da pasta. Verifique o espaço disponível.';return;}
+  let completed=0,failures=[];
+  $('status').textContent=`Preparando álbum ${name}...`;
+  // Até três faixas em paralelo: reduz o tempo sem sobrecarregar a conexão/dispositivo.
+  for(let i=0;i<songs.length;i+=3){
+    const batch=songs.slice(i,i+3);
+    const results=await Promise.allSettled(batch.map(t=>downloadCloud(t.id,{silent:true,album:folder})));
+    results.forEach((result,index)=>{if(result.status==='fulfilled'&&result.value?.ok)completed++;else failures.push({track:batch[index],error:result.status==='rejected'?result.reason:result.value?.error});});
+    $('status').textContent=`Baixando álbum ${name}: ${completed}/${songs.length}`;
   }
-  tracks=await allTracks();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Álbum completo salvo na pasta Álbuns offline.';
+  tracks=await allTracks();renderOfflineMusic(tracks.filter(x=>x.cloudId));
+  if(failures.length){$('status').textContent=`Álbum parcialmente baixado: ${completed}/${songs.length}. Toque para tentar novamente as faixas que faltaram.`;return;}
+  $('status').textContent='Álbum completo salvo offline. Ele permanecerá neste aparelho até você removê-lo.';
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 }
 
 function renderOfflineMusic(downloaded){
   const host=$('offlineMusicList'),empty=$('offlineMusicEmpty');
-  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0);
-  let folders=[];try{folders=JSON.parse(localStorage.getItem('vybe-offline-albums')||'[]')}catch(_){}
-  const validFolders=folders.filter(f=>f.ids?.length&&f.ids.every(id=>items.some(t=>String(t.cloudId)===String(id))));
+  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner()));
+  let folders=[];try{folders=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){}
+  const validFolders=folders.filter(f=>(!f.ownerId||f.ownerId===playlistOwner())&&f.ids?.length&&f.ids.every(id=>items.some(t=>String(t.cloudId)===String(id))));
   const albumIds=new Set(validFolders.flatMap(f=>f.ids.map(String)));
   const singles=items.filter(t=>!albumIds.has(String(t.cloudId)));
   const folderMarkup=validFolders.map((f,i)=>{
@@ -577,7 +584,7 @@ function renderOfflineMusic(downloaded){
   host.querySelectorAll('[data-offline-album-toggle]').forEach(b=>b.onclick=()=>{const el=$('offlineAlbumSongs'+b.dataset.offlineAlbumToggle);el.hidden=!el.hidden;b.textContent=el.hidden?'Abrir álbum':'Fechar álbum'});
   host.querySelectorAll('[data-offline-album-play]').forEach(b=>b.onclick=()=>{const f=validFolders[Number(b.dataset.offlineAlbumPlay)];const ids=f.ids.map(id=>items.find(t=>String(t.cloudId)===String(id))?.id).filter(Boolean);playQueue=ids;playQueueIndex=0;if(ids.length)play(ids[0]);});
   host.querySelectorAll('[data-offline-play]').forEach(b=>b.onclick=()=>play(b.dataset.offlinePlay));
-  host.querySelectorAll('[data-offline-remove]').forEach(b=>b.onclick=async()=>{const removed=items.find(t=>String(t.id)===String(b.dataset.offlineRemove));await deleteTrack(b.dataset.offlineRemove);if(removed?.cloudId){let fs=[];try{fs=JSON.parse(localStorage.getItem('vybe-offline-albums')||'[]')}catch(_){};fs=fs.filter(f=>!f.ids?.includes(String(removed.cloudId)));localStorage.setItem('vybe-offline-albums',JSON.stringify(fs));}tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);else render();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Download removido deste dispositivo.';});
+  host.querySelectorAll('[data-offline-remove]').forEach(b=>b.onclick=async()=>{const removed=items.find(t=>String(t.id)===String(b.dataset.offlineRemove));await deleteTrack(b.dataset.offlineRemove);if(removed?.cloudId){let fs=[];try{fs=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){};fs=fs.filter(f=>!f.ids?.includes(String(removed.cloudId)));localStorage.setItem(offlineAlbumStoreKey(),JSON.stringify(fs));}tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);else render();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Download removido deste dispositivo.';});
 }
 
 function renderPlaylists(downloaded){
@@ -596,7 +603,7 @@ function openLibraryCollection(which){
   $('libraryCollections').classList.add('hidden');$('favoriteCollectionView').classList.toggle('hidden',which!=='favorites');$('offlineCollectionView').classList.toggle('hidden',which!=='offline');
   if(which==='favorites'){
     const ids=cloudFavoriteIds();const songs=ids.map(id=>cloudTracks.find(t=>String(t.id)===String(id))).filter(Boolean);
-    $('favoriteMusicList').innerHTML=songs.map(t=>`<article class="card collection-track-row">${coverMarkup(t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div></div>${cloudActions(t)}</article>`).join('');
+    $('favoriteMusicList').innerHTML=songs.map(t=>{const local=tracks.find(x=>String(x.cloudId)===String(t.id)&&x.file?.size>0&&(!x.ownerId||x.ownerId===playlistOwner()));return `<article class="card collection-track-row">${coverMarkup(local?.coverUrl||local?.albumCover||t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')} · ${local?'Disponível offline':'Somente online'}</div></div>${cloudActions(t)}</article>`}).join('');
     $('favoriteMusicEmpty').classList.toggle('hidden',songs.length>0);bindCloudButtons();
   }else{
     renderOfflineMusic(tracks.filter(t=>t.cloudId));
@@ -630,7 +637,7 @@ document.querySelectorAll('.vybe-sidebar .side-link[data-library-nav]').forEach(
 
 function playAlbum(name){const songs=cloudTracks.filter(t=>(t.album_nome||'').trim()===name);startQueue(songs.map(t=>String(t.id)));}
 async function startQueue(ids){playQueue=(ids||[]).map(String);playQueueIndex=0;if(playQueue.length)await playQueueCurrent();}
-async function playQueueCurrent(){const id=playQueue[playQueueIndex];if(!id)return;const offline=tracks.find(t=>String(t.cloudId)===String(id)&&t.file?.size>0);if(offline)await play(offline.id);else await playCloud(id);}
+async function playQueueCurrent(){const id=playQueue[playQueueIndex];if(!id)return;const offline=tracks.find(t=>String(t.cloudId)===String(id)&&(!t.ownerId||t.ownerId===playlistOwner())&&t.file?.size>0);if(offline)await play(offline.id);else await playCloud(id);}
 async function queueNext(){if(playQueueIndex>=0&&playQueueIndex<playQueue.length-1){playQueueIndex++;await playQueueCurrent();return true}return false}
 async function queuePrevious(){if(playQueueIndex>0){playQueueIndex--;await playQueueCurrent();return true}return false}
 async function queueTrackFor(t){const id=String(t.id);if(playQueue.includes(id)){playQueueIndex=playQueue.indexOf(id);await playQueueCurrent();return}if((t.album_nome||'').trim())playQueue=cloudTracks.filter(x=>(x.album_nome||'').trim()===(t.album_nome||'').trim()).map(x=>String(x.id));else playQueue=cloudTracks.filter(x=>!(x.album_nome||'').trim()).map(x=>String(x.id));playQueueIndex=Math.max(0,playQueue.indexOf(id));await playQueueCurrent();}
@@ -646,9 +653,21 @@ function bindCloudButtons(){
   document.querySelectorAll('[data-add-playlist]').forEach(b=>b.onclick=()=>addTrackToPlaylist(b.dataset.addPlaylist));
   document.querySelectorAll('[data-play-album]').forEach(b=>b.onclick=()=>playAlbum(b.dataset.playAlbum));
 }
+let favoriteSyncRunning=false;
+async function syncFavoriteDownloads(){
+  if(favoriteSyncRunning||!userProfile?.ativo||!['basic','intermediario','premium'].includes(userProfile.plano)||appAllowed!==true||!navigator.onLine)return;
+  favoriteSyncRunning=true;
+  try{
+    const ids=cloudFavoriteIds();
+    const missing=ids.filter(id=>cloudTracks.some(t=>String(t.id)===String(id))&&!tracks.some(t=>String(t.cloudId)===String(id)&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner())));
+    for(let i=0;i<missing.length;i+=2){await Promise.all(missing.slice(i,i+2).map(id=>downloadCloud(id,{silent:true})));}
+    if(missing.length){tracks=await allTracks();renderOfflineMusic(tracks.filter(t=>t.cloudId));}
+  }catch(e){console.warn('Não foi possível sincronizar as curtidas offline',e)}
+  finally{favoriteSyncRunning=false;}
+}
 async function loadCloudCatalog(force=false){
   const cacheKey='vybe-cloud-catalog-v2';
-  if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000)return;}}catch(_){}}
+  if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000){syncFavoriteDownloads();return;}}}catch(_){}}
   try{
     // Busca apenas metadados: os arquivos de áudio nunca são baixados na abertura.
     const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc&limit=300');
@@ -657,7 +676,7 @@ async function loadCloudCatalog(force=false){
     await Promise.all(paths.map(async path=>{try{const url=await signedCoverUrl(path);catalog.forEach(t=>{if(t.capa_path===path)t.capa_url=url;});}catch(_){}}));
     cloudTracks=catalog;
     try{localStorage.setItem(cacheKey,JSON.stringify({rows:catalog,savedAt:Date.now()}));}catch(_){/* cache opcional */}
-    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();
+    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();syncFavoriteDownloads();
   }catch(e){$('cloudStatus').textContent='Não foi possível atualizar a nuvem';if(!cloudTracks.length)$('status').textContent='Catálogo: '+e.message;}
 }
 async function getCloudUrl(id){
@@ -685,20 +704,40 @@ async function playCloud(id){
     prepareNextQueueUrl();
   }catch(e){if(request===playbackRequest){$('status').textContent='Não foi possível tocar: '+(e?.message||'erro de reprodução');$('toggle').textContent='▶';}}
 }
+function canUseOfflineDownloads(){
+  if(!userProfile?.ativo){$('status').textContent='Entre na sua conta para baixar.';showAuth();return false;}
+  if(userProfile.plano==='gratuito'){$('status').textContent='Downloads offline estão disponíveis nos planos Basic Estudante, Intermediário e Premium.';return false;}
+  if(appAllowed!==true){$('status').textContent='Acesso não liberado. Conecte-se à internet para validar sua conta.';return false;}
+  return true;
+}
+function offlineAlbumStoreKey(){const key='vybe-offline-albums:'+playlistOwner();if(localStorage.getItem(key)===null){try{const legacy=localStorage.getItem('vybe-offline-albums');if(legacy!==null)localStorage.setItem(key,legacy);}catch(_){}}return key;}
+function offlineTrackId(id){return 'cloud-offline:'+playlistOwner()+':'+String(id);}
+const activeDownloads=new Map();
 async function downloadCloud(id,options={}){
-  if(!userProfile?.ativo){$('status').textContent='Entre na sua conta para baixar.';showAuth();return}
-  if(['gratuito','basic'].includes(userProfile.plano)){ $('status').textContent=userProfile.plano==='basic'?'O plano Basic funciona somente online e não permite downloads offline.':'Downloads offline não estão disponíveis no plano Gratuito.';return }
-  if(appAllowed!==true){$('status').textContent='Acesso não liberado';return}
-  const t=cloudTracks.find(x=>x.id===id);if(!t)return;
-  try{
-    $('status').textContent='Baixando para ouvir offline...';
-    const url=await getCloudUrl(id);
-    const response=await fetch(url);if(!response.ok)throw new Error('Falha ao baixar o arquivo.');
-    const file=await response.blob();
-    await saveTrack({id:offlineId,name:t.titulo,artist:t.artista||'Biblioteca VYBE',file,favorite:false,added:Date.now(),cloudId:id,coverUrl:t.capa_url||null,albumName:options.album?.name||null,albumArtist:options.album?.artist||null,albumCover:options.album?.cover||null});
-    if(!options.silent){tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Música salva para ouvir offline.';}
-    return true;
-  }catch(e){$('status').textContent='Erro no download: '+e.message;return false;}
+  id=String(id);
+  if(!canUseOfflineDownloads())return {ok:false,error:'Plano ou acesso não permite download'};
+  const t=cloudTracks.find(x=>String(x.id)===id);if(!t)return {ok:false,error:'Música não encontrada no catálogo'};
+  const offlineId=offlineTrackId(id);
+  if(activeDownloads.has(offlineId))return activeDownloads.get(offlineId);
+  const task=(async()=>{
+    try{
+      if(!options.silent)$('status').textContent='Baixando para ouvir offline...';
+      const url=await getCloudUrl(id);
+      const response=await fetch(url,{method:'GET',cache:'no-store'});
+      if(!response.ok)throw new Error('Falha ao baixar o arquivo (HTTP '+response.status+').');
+      const file=await response.blob();
+      if(!file||!file.size)throw new Error('O arquivo recebido está vazio.');
+      let coverData=options.album?.cover||null;
+      if(!coverData&&t.capa_url)coverData=await coverAsOfflineData(t.capa_url);
+      // ID determinístico por usuário e faixa: repetir o download substitui o arquivo, sem criar duplicatas.
+      await saveTrack({id:offlineId,ownerId:playlistOwner(),name:t.titulo,artist:t.artista||'Biblioteca VYBE',file,favorite:false,added:Date.now(),cloudId:id,coverUrl:coverData||null,albumName:options.album?.name||t.album_nome||null,albumArtist:options.album?.artist||t.artista||null,albumCover:coverData||null});
+      if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+      if(!options.silent){tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Música salva offline neste aparelho.';}
+      return {ok:true,id:offlineId,size:file.size};
+    }catch(e){const message=e?.message||'erro desconhecido';if(!options.silent)$('status').textContent='Erro no download: '+message;return {ok:false,error:message};}
+    finally{activeDownloads.delete(offlineId);}
+  })();
+  activeDownloads.set(offlineId,task);return task;
 }
 async function uploadCloudMusic(){
   if(!adminSession?.access_token){$('adminMessage').textContent='Entre novamente como administrador.';return}

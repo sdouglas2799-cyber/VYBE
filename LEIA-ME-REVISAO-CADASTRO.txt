@@ -1,0 +1,11 @@
+VYBE - REVISAO DE CADASTRO E MINHA CONTA
+
+Atualizacoes nesta versao:
+- Validacao de nome, e-mail e senha antes de enviar o cadastro.
+- Protecao contra cliques repetidos durante cadastro/login.
+- Mensagens mais claras para e-mail ja cadastrado, e-mail nao confirmado e credenciais incorretas.
+- Tratamento separado para falha ao carregar o perfil depois de autenticar.
+- Botao Minha Conta tenta carregar o perfil da sessao ativa antes de voltar ao formulario de login.
+- Botao Voltar restaura o titulo e os campos de acesso.
+
+IMPORTANTE: cadastro e login dependem das configuracoes de Auth, confirmacao de e-mail, politicas RLS e da criacao do registro em public.vybe_usuarios no Supabase. Este pacote nao altera o banco nem desativa a confirmacao de e-mail. Teste em ambiente publicado com uma conta de teste.

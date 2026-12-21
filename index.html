@@ -269,7 +269,7 @@
   <p class="notice">As playlists e favoritas ficam salvas neste dispositivo. Para ouvir sem internet, baixe as músicas pelo botão Baixar no próprio VYBE. O computador não importa músicas locais automaticamente.</p>
 </div>
 
-<div class="overlay" id="authOverlay"><section class="dialog"><button class="back-link" id="backHome">← Voltar para o VYBE</button><h2 id="authTitle">Bem-vindo ao VYBE</h2><p>Entre na sua conta ou crie seu cadastro e escolha seu plano.</p><div id="authForm"><input id="userName" placeholder="Seu nome" autocomplete="name"><input id="userEmail" type="email" placeholder="E-mail" autocomplete="email"><input id="userPassword" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><div id="planChoices" class="plan-grid"><button type="button" class="plan-option selected" data-plan="gratuito"><strong>Gratuito</strong><span>R$ 0,00 • somente online • sem downloads offline • pode conter anúncios</span></button><button type="button" class="plan-option" data-plan="basic"><strong>Basic — Estudantes</strong><span>R$ 10,90/mês • pode conter anúncios • inclui downloads offline</span></button><button type="button" class="plan-option" data-plan="intermediario"><strong>Intermediário</strong><span>R$ 19,90/mês • você + 1 parceiro (2 usuários)</span></button><button type="button" class="plan-option" data-plan="premium"><strong>Premium</strong><span>R$ 29,90/mês • você + 2 pessoas (3 usuários)</span></button></div><div class="dialog-actions"><button class="primary" id="signupBtn">Criar conta</button><button id="signinBtn">Entrar</button></div><p class="notice">Os planos pagos são mensais. A liberação acontece após a confirmação manual do pagamento pela administração. A confirmação do e-mail é necessária.</p></div><div id="accountPanel" class="account-panel hidden"><p id="accountSummary"></p><p id="planExpiryNotice" class="notice" role="status" aria-live="polite"></p><h3>Solicitar mudança de plano</h3><p>Escolha o plano desejado e envie sua solicitação para a administração.</p><select id="requestedPlan"><option value="gratuito">Gratuito</option><option value="basic">Basic — Estudantes</option><option value="intermediario">Intermediário</option><option value="premium">Premium</option></select><textarea id="requestMessage" rows="3" placeholder="Mensagem para a administração (opcional)"></textarea><div class="dialog-actions"><button class="primary" id="sendPlanRequest">Enviar solicitação</button><button id="accountLogout">Sair da conta</button></div><p id="requestStatus" class="notice" role="status"></p><button type="button" id="requestUnblockBtn" class="primary hidden">Solicitar liberação do meu acesso</button>
+<div class="overlay" id="authOverlay"><section class="dialog"><button class="back-link" id="backHome">← Voltar para o VYBE</button><h2 id="authTitle">Bem-vindo ao VYBE</h2><p>Entre na sua conta ou crie seu cadastro e escolha seu plano.</p><div id="authForm"><input id="userName" type="text" placeholder="Seu nome" autocomplete="name" maxlength="100"><input id="userEmail" type="email" placeholder="E-mail" autocomplete="email" inputmode="email" maxlength="254"><input id="userPassword" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password" minlength="6"><div id="planChoices" class="plan-grid"><button type="button" class="plan-option selected" data-plan="gratuito"><strong>Gratuito</strong><span>R$ 0,00 • somente online • sem downloads offline • pode conter anúncios</span></button><button type="button" class="plan-option" data-plan="basic"><strong>Basic — Estudantes</strong><span>R$ 10,90/mês • pode conter anúncios • inclui downloads offline</span></button><button type="button" class="plan-option" data-plan="intermediario"><strong>Intermediário</strong><span>R$ 19,90/mês • você + 1 parceiro (2 usuários)</span></button><button type="button" class="plan-option" data-plan="premium"><strong>Premium</strong><span>R$ 29,90/mês • você + 2 pessoas (3 usuários)</span></button></div><div class="dialog-actions"><button class="primary" id="signupBtn">Criar conta</button><button id="signinBtn">Entrar</button></div><p class="notice">Os planos pagos são mensais. A liberação acontece após a confirmação manual do pagamento pela administração. A confirmação do e-mail é necessária.</p></div><div id="accountPanel" class="account-panel hidden"><p id="accountSummary"></p><p id="planExpiryNotice" class="notice" role="status" aria-live="polite"></p><h3>Solicitar mudança de plano</h3><p>Escolha o plano desejado e envie sua solicitação para a administração.</p><select id="requestedPlan"><option value="gratuito">Gratuito</option><option value="basic">Basic — Estudantes</option><option value="intermediario">Intermediário</option><option value="premium">Premium</option></select><textarea id="requestMessage" rows="3" placeholder="Mensagem para a administração (opcional)"></textarea><div class="dialog-actions"><button class="primary" id="sendPlanRequest">Enviar solicitação</button><button id="accountLogout">Sair da conta</button></div><p id="requestStatus" class="notice" role="status"></p><button type="button" id="requestUnblockBtn" class="primary hidden">Solicitar liberação do meu acesso</button>
 <div class="friend-share"><h3>Compartilhar seu plano</h3><p>Intermediário: 1 parceiro. Premium: até 2 pessoas. Informe o e-mail de cada convidado; a administração acompanhará os convites.</p><div class="admin-form"><input id="friendEmail" type="email" placeholder="E-mail do seu amigo"><button class="primary" id="sendFriendInvite">Registrar amigo</button><p id="friendStatus" class="notice" role="status"></p></div></div>
 <div class="friend-share"><h3>Falar com a administração</h3><div class="admin-form"><input id="userMessageSubject" placeholder="Assunto"><textarea id="userMessageBody" rows="3" placeholder="Escreva sua mensagem"></textarea><button class="primary" id="sendUserMessage">Enviar mensagem</button><p id="userMessageStatus" class="notice" role="status"></p></div></div>
 </div><div class="admin-status" id="authMessage" role="status"></div></section></div>
@@ -395,33 +395,57 @@ async function loadUserProfile(){
 }
 function showAuth(){ $('authOverlay').classList.remove('hidden'); }
 function hideAuth(){ $('authOverlay').classList.add('hidden'); }
+function validEmailAddress(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||'').trim())}
+function setAuthBusy(busy,buttonId){
+  ['signupBtn','signinBtn'].forEach(id=>{const b=$(id);if(b){b.disabled=!!busy;b.setAttribute('aria-busy',busy?'true':'false')}});
+  const active=$(buttonId);if(active&&busy)active.textContent=buttonId==='signupBtn'?'Criando conta...':'Entrando...';
+  if(!busy){$('signupBtn').textContent='Criar conta';$('signinBtn').textContent='Entrar'}
+}
 async function signUpUser(){
-  const nome=$('userName').value.trim(),email=$('userEmail').value.trim(),password=$('userPassword').value;
-  if(!nome||!email||password.length<6){setAuthMessage('Informe nome, e-mail e senha com pelo menos 6 caracteres.');return}
+  const nome=$('userName').value.trim(),email=$('userEmail').value.trim().toLowerCase(),password=$('userPassword').value;
+  if(!nome){setAuthMessage('Informe seu nome para continuar.');$('userName').focus();return}
+  if(!validEmailAddress(email)){setAuthMessage('Informe um endereço de e-mail válido.');$('userEmail').focus();return}
+  if(password.length<6){setAuthMessage('A senha precisa ter pelo menos 6 caracteres.');$('userPassword').focus();return}
+  setAuthBusy(true,'signupBtn');setAuthMessage('Criando sua conta...');
   try{
-    setAuthMessage('Criando sua conta...');
     const result=await supabaseRequest('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{nome,plano:selectedPlan}})});
-    if(result?.access_token){userSession=result;userSession.expires_at=Date.now()/1000+(result.expires_in||3600);localStorage.setItem(USER_SESSION_KEY,JSON.stringify(userSession));await loadUserProfile();hideAuth();setAuthMessage('Conta criada!');}
-    else setAuthMessage('Cadastro iniciado. Confirme seu e-mail e depois entre no VYBE.');
-  }catch(e){setAuthMessage('Não foi possível criar a conta: '+e.message)}
+    if(result?.access_token){
+      userSession={...result,expires_at:Date.now()/1000+(result.expires_in||3600)};
+      localStorage.setItem(USER_SESSION_KEY,JSON.stringify(userSession));
+      try{await loadUserProfile();hideAuth();setAuthMessage('Conta criada com sucesso. Bem-vindo ao VYBE!');}
+      catch(profileError){setAuthMessage('Sua conta foi criada, mas o perfil ainda não foi disponibilizado. Confirme seu e-mail, entre novamente ou peça à administração para verificar o cadastro. Detalhe: '+profileError.message);}
+    }else{
+      $('userPassword').value='';$('userPassword').setAttribute('autocomplete','current-password');
+      setAuthMessage('Cadastro recebido! Enviamos uma confirmação para '+email+'. Confirme o e-mail e depois volte aqui para entrar. Se não encontrar, confira o spam.');
+    }
+  }catch(e){
+    const msg=String(e.message||'');
+    if(/already registered|user already exists/i.test(msg))setAuthMessage('Este e-mail já possui cadastro. Use Entrar ou recupere o acesso à conta.');
+    else if(/password/i.test(msg))setAuthMessage('Não foi possível aceitar essa senha. Use pelo menos 6 caracteres e tente novamente.');
+    else setAuthMessage('Não foi possível criar a conta: '+msg);
+  }finally{setAuthBusy(false)}
 }
 async function signInUser(){
-  const email=$('userEmail').value.trim(),password=$('userPassword').value;
-  if(!email||!password){setAuthMessage('Informe e-mail e senha.');return}
+  const email=$('userEmail').value.trim().toLowerCase(),password=$('userPassword').value;
+  if(!validEmailAddress(email)){setAuthMessage('Informe um endereço de e-mail válido.');$('userEmail').focus();return}
+  if(!password){setAuthMessage('Informe sua senha.');$('userPassword').focus();return}
+  setAuthBusy(true,'signinBtn');setAuthMessage('Entrando...');
   try{
-    setAuthMessage('Entrando...');
-    userSession=await supabaseRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
-    userSession.expires_at=Date.now()/1000+(userSession.expires_in||3600);
+    const session=await supabaseRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+    userSession={...session,expires_at:Date.now()/1000+(session.expires_in||3600)};
     localStorage.setItem(USER_SESSION_KEY,JSON.stringify(userSession));
-    if(userSession.user?.id===VYBE_ADMIN_ID){
-      await openAdminDashboard();
-      return;
-    }
-    await loadUserProfile();
+    if(userSession.user?.id===VYBE_ADMIN_ID){await openAdminDashboard();return;}
+    try{await loadUserProfile();}
+    catch(profileError){setAuthMessage('Login realizado, mas não foi possível carregar seu perfil. Confira a confirmação do e-mail ou contate a administração. Detalhe: '+profileError.message);return;}
     hideAuth();
-    if(!userProfile.ativo){showAccountPanel();setAuthMessage('Seu acesso está suspenso ou seu plano venceu. Você ainda pode falar com a administração nesta tela.');}
+    if(!userProfile?.ativo){showAccountPanel();setAuthMessage('Seu acesso está suspenso ou seu plano venceu. Você ainda pode falar com a administração nesta tela.');}
     else setAuthMessage('Bem-vindo ao VYBE!');
-  }catch(e){userSession=null;localStorage.removeItem(USER_SESSION_KEY);setAuthMessage('Não foi possível entrar: '+e.message)}
+  }catch(e){
+    const msg=String(e.message||'');
+    if(/email not confirmed/i.test(msg))setAuthMessage('Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada e a pasta de spam.');
+    else if(/invalid login credentials/i.test(msg))setAuthMessage('E-mail ou senha incorretos. Confira os dados e tente novamente.');
+    else setAuthMessage('Não foi possível entrar: '+msg);
+  }finally{setAuthBusy(false)}
 }
 async function restoreUserSession(){
   try{
@@ -897,7 +921,7 @@ $('toggle').onclick=()=>{if(appAllowed!==true)return;if(!currentId){if(tracks[0]
 $('prev').onclick=async()=>{if(!await queuePrevious())audio.currentTime=0};$('next').onclick=async()=>{if(!await queueNext())$('status').textContent='Fim da fila.'};audio.onended=async()=>{if(!await queueNext())$('status').textContent='Reprodução concluída.'};audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);$('barFill').style.width=(audio.duration?audio.currentTime/audio.duration*100:0)+'%'};
 $('seek').onclick=e=>{if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration}};
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{selectedPlan=b.dataset.plan;document.querySelectorAll('[data-plan]').forEach(x=>x.classList.toggle('selected',x===b))});
-$('signupBtn').onclick=signUpUser;$('signinBtn').onclick=signInUser;$('backHome').onclick=()=>{hideAuth();$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden')};$('sendPlanRequest').onclick=sendPlanRequest;$('requestUnblockBtn').onclick=()=>{if(!$('userMessageSubject'))return;$('userMessageSubject').value='Solicitação de liberação de acesso';$('userMessageBody').value='Olá! Meu acesso ao VYBE está suspenso. Solicito a análise e orientação para liberação do meu acesso.';$('userMessageStatus').textContent='Preencha ou revise a mensagem e toque em Enviar mensagem.';$('userMessageSubject').scrollIntoView({behavior:'smooth',block:'center'});};$('sendFriendInvite').onclick=sendFriendInvite;$('sendUserMessage').onclick=sendUserMessage;$('refreshAdminUsers').onclick=loadAdminUsers;$('addPayment').onclick=addAdminPayment;$('accountLogout').onclick=logoutUser;$('accountOpen').onclick=()=>{if(userProfile){$('authOverlay').classList.remove('hidden');showAccountPanel();}else{$('authTitle').textContent='Bem-vindo ao VYBE';$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden');showAuth()}};
+$('signupBtn').onclick=signUpUser;$('signinBtn').onclick=signInUser;$('backHome').onclick=()=>{hideAuth();$('authTitle').textContent='Bem-vindo ao VYBE';$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden');$('userPassword').setAttribute('autocomplete','current-password')};$('sendPlanRequest').onclick=sendPlanRequest;$('requestUnblockBtn').onclick=()=>{if(!$('userMessageSubject'))return;$('userMessageSubject').value='Solicitação de liberação de acesso';$('userMessageBody').value='Olá! Meu acesso ao VYBE está suspenso. Solicito a análise e orientação para liberação do meu acesso.';$('userMessageStatus').textContent='Preencha ou revise a mensagem e toque em Enviar mensagem.';$('userMessageSubject').scrollIntoView({behavior:'smooth',block:'center'});};$('sendFriendInvite').onclick=sendFriendInvite;$('sendUserMessage').onclick=sendUserMessage;$('refreshAdminUsers').onclick=loadAdminUsers;$('addPayment').onclick=addAdminPayment;$('accountLogout').onclick=logoutUser;$('accountOpen').onclick=async()=>{if(userSession?.access_token){$('authOverlay').classList.remove('hidden');$('authTitle').textContent='Minha conta';$('authForm').classList.add('hidden');$('accountPanel').classList.remove('hidden');$('accountSummary').textContent='Carregando seus dados...';try{if(!userProfile)await loadUserProfile();showAccountPanel();}catch(e){$('accountSummary').textContent='Não foi possível carregar sua conta: '+e.message;$('authMessage').textContent='Verifique sua conexão e tente novamente. Se o problema continuar, entre novamente.';}return;} $('authTitle').textContent='Bem-vindo ao VYBE';$('accountPanel').classList.add('hidden');$('authForm').classList.remove('hidden');$('userPassword').setAttribute('autocomplete','current-password');showAuth()};
 document.querySelectorAll('[data-plan-banner]').forEach(b=>b.onclick=()=>{const wanted=b.dataset.planBanner;openPlans();if(userProfile){$('requestedPlan').value=wanted;}else{document.querySelectorAll('.plan-option').forEach(o=>o.classList.toggle('selected',o.dataset.plan===wanted));selectedPlan=wanted;}});$('adPlansBtn').onclick=openPlans;$('adContinueBtn').onclick=()=>{$('adOverlay').classList.add('hidden');if(currentId&&audio.paused)audio.play().then(()=>$('toggle').textContent='Ⅱ').catch(()=>{});};
 $('adminClose').onclick=$('adminClose2').onclick=()=>$('adminOverlay').classList.add('hidden');$('adminLoginBtn').onclick=adminLogin;$('adminAccessFromBlock').onclick=()=>{openAdmin();$('adminLogin').classList.remove('hidden');$('adminControls').classList.add('hidden');};$('uploadCloudBtn').onclick=uploadCloudMusic;$('uploadFolderBtn').onclick=()=>uploadFolder().catch(e=>$('folderUploadProgress').textContent='Falha no envio: '+e.message);$('blockBtn').onclick=()=>adminRpc(false).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('unblockBtn').onclick=()=>adminRpc(true).catch(e=>$('adminMessage').textContent='Erro: '+e.message);$('adminLogout').onclick=()=>{adminSession=null;userSession=null;userProfile=null;sessionStorage.removeItem('vybe-admin-token');localStorage.removeItem(USER_SESSION_KEY);localStorage.removeItem('vybe-user-profile');$('adminControls').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPassword').value='';$('adminMessage').textContent='Sessão encerrada.';applyAccessState();};$('retryAccess').onclick=()=>validateAccess();$('blockedContactBtn').onclick=()=>{
   $('blockedOverlay').classList.add('hidden');$('authOverlay').classList.remove('hidden');

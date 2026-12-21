@@ -1,0 +1,16 @@
+VYBE — ATUALIZAÇÃO DE DESEMPENHO E PLAYER
+
+Esta versão reúne os ajustes solicitados:
+1. Cache do catálogo e carregamento sob demanda de áudio/capas para reduzir esperas.
+2. Álbuns completos baixados aparecem como pastas com capa na área Offline.
+3. Músicas baixadas individualmente permanecem na mesma área, em seção separada.
+4. Botão Atualizar recarrega os dados sem reiniciar o elemento de áudio nem zerar a posição da faixa.
+5. A capa e os metadados da faixa são usados no player e na Media Session quando o sistema oferece suporte.
+6. Volume aparece antes da barra de progresso, que ficou mais compacta.
+7. Títulos e cartões de playlists quebram linha e respeitam a largura disponível em celulares.
+
+IMPORTANTE:
+- A atualização não exige SQL novo.
+- O modo offline depende de armazenamento disponível no aparelho e das permissões do plano.
+- A reprodução em segundo plano, a arte na tela bloqueada e a integração de mídia variam conforme navegador/sistema (especialmente iOS).
+- Testar Android, iPhone e PC após publicar.

@@ -1,0 +1,9 @@
+VYBE — Atualização das bibliotecas independentes
+
+- Curtidas e Músicas Offline agora são duas coleções separadas, apresentadas como cartões de álbum.
+- Clique no cartão inteiro ou pressione Enter/Espaço para abrir a coleção.
+- As músicas de ambas as coleções são exibidas em lista vertical, uma por linha.
+- Curtidas mantêm ações da biblioteca; Offline mantém Ouvir offline e Remover download.
+- Playlists personalizadas continuam separadas e preservam criar, renomear, excluir e abrir.
+
+Publique os arquivos mantendo a estrutura da pasta VYBE. Teste no navegador com o Supabase conectado.

@@ -1,0 +1,11 @@
+VYBE — ATUALIZAÇÃO PARA TESTE: ÁLBUNS, PLAYLISTS E DOWNLOADS
+
+- Cartões de álbum mais limpos: capa, nome e acesso rápido para reproduzir.
+- Página interna do álbum com capa, artista, nome, reprodução integral e opção de curtir o álbum.
+- Cada faixa mantém Ouvir, Curtir, Playlist e Baixar. Curtidas e playlists continuam independentes.
+- A opção Playlist permite escolher uma lista existente ou criar uma nova durante o fluxo do álbum.
+- Incluído Baixar álbum, que baixa as faixas individualmente usando as permissões do plano atual.
+- Cache do PWA atualizado para v19.
+
+PUBLICAÇÃO
+Substitua os arquivos da pasta VYBE no GitHub pelos arquivos desta versão. Não foi incluída alteração SQL. Downloads offline continuam sujeitos ao login, autorização, plano e espaço disponível no dispositivo.

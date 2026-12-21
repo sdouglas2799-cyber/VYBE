@@ -1,0 +1,3 @@
+CORREÇÃO DE NAVEGAÇÃO — VYBE
+
+Ao abrir Músicas Curtidas ou Músicas Offline, a tela agora rola para a primeira faixa da coleção selecionada. Se a coleção estiver vazia, posiciona o cabeçalho da própria coleção. O ajuste considera a barra superior fixa em telas pequenas e não altera os dados das músicas, curtidas ou downloads.

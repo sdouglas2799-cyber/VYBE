@@ -1,0 +1,15 @@
+CORREÇÕES DA BIBLIOTECA — VYBE
+
+Nesta atualização:
+- As músicas do álbum aparecem em linhas horizontais: capa e informações à esquerda, ações à direita.
+- Os botões de cada faixa ficam empilhados verticalmente no lado direito.
+- Curtir salva/remove a faixa em Minhas curtidas sem fechar o álbum atual.
+- Playlist permite escolher uma lista existente ou criar uma nova sem fechar o álbum atual.
+- Baixar salva a faixa no armazenamento offline local, em seção separada de Minhas curtidas.
+- A seção Músicas offline permite ouvir a faixa salva e remover o download.
+- O download e as ações de curtir/playlist não devem redirecionar para outra página.
+
+Observações de teste:
+- Downloads offline continuam sujeitos às regras do plano e ao login ativo.
+- Os arquivos baixados ficam armazenados neste dispositivo/navegador (IndexedDB); não são sincronizados automaticamente entre aparelhos.
+- Teste as permissões e a reprodução com o Supabase conectado antes de publicar para todos os usuários.

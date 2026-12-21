@@ -306,10 +306,33 @@ const SUPABASE_URL='https://eymprezagcmbbtbrxlty.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_thv2XJAtGniBk4arb-j-YQ_io49D-V7';
 const ACCESS_CACHE='vybe-access-state';
 let appAllowed=null, adminSession=null, accessTimer=null, userSession=null, userProfile=null, selectedPlan='gratuito', songCount=0;
+async function refreshVybeSession(){
+  const current=(adminSession?.user?.id===VYBE_ADMIN_ID?adminSession:userSession);
+  if(!current?.refresh_token||!navigator.onLine) throw new Error('A sessão expirou. Conecte-se à internet e entre novamente para continuar.');
+  const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:current.refresh_token})
+  });
+  const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!response.ok||!data?.access_token) throw new Error(data?.message||data?.msg||data?.error_description||'Não foi possível renovar a sessão. Entre novamente.');
+  data.expires_at=Date.now()/1000+(data.expires_in||3600);
+  userSession=data;
+  if(data.user?.id===VYBE_ADMIN_ID){adminSession=data;sessionStorage.setItem('vybe-admin-token',data.access_token);}
+  localStorage.setItem(USER_SESSION_KEY,JSON.stringify(data));
+  return data.access_token;
+}
 async function supabaseRequest(path, options={}){
-  const headers={apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json',...(options.headers||{})};
-  const response=await fetch(SUPABASE_URL+path,{...options,headers});
-  const raw=await response.text(); let data=null; try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  const originalHeaders={...(options.headers||{})};
+  const makeHeaders=(overrideToken)=>({apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json',...originalHeaders,...(overrideToken&&originalHeaders.Authorization?{Authorization:'Bearer '+overrideToken}:{})});
+  let response=await fetch(SUPABASE_URL+path,{...options,headers:makeHeaders()});
+  let raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  const authPath=String(path).startsWith('/auth/v1/token');
+  const expired=response.status===401||/jwt expired|token is expired|invalid jwt/i.test(String(data?.message||data?.msg||data?.error_description||''));
+  if(!response.ok&&expired&&!authPath&&originalHeaders.Authorization){
+    const freshToken=await refreshVybeSession();
+    response=await fetch(SUPABASE_URL+path,{...options,headers:makeHeaders(freshToken)});
+    raw=await response.text();data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  }
   if(!response.ok) throw new Error(data?.message||data?.msg||data?.error_description||`Erro Supabase (${response.status})`);
   return data;
 }
@@ -710,7 +733,7 @@ function canUseOfflineDownloads(){
   if(appAllowed!==true){$('status').textContent='Acesso não liberado. Conecte-se à internet para validar sua conta.';return false;}
   return true;
 }
-function offlineAlbumStoreKey(){const key='vybe-offline-albums:'+playlistOwner();if(localStorage.getItem(key)===null){try{const legacy=localStorage.getItem('vybe-offline-albums');if(legacy!==null)localStorage.setItem(key,legacy);}catch(_){}}return key;}
+function offlineAlbumStoreKey(){return 'vybe-offline-albums:'+playlistOwner();}
 function offlineTrackId(id){return 'cloud-offline:'+playlistOwner()+':'+String(id);}
 const activeDownloads=new Map();
 async function downloadCloud(id,options={}){

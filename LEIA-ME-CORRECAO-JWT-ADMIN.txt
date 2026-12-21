@@ -1,0 +1,9 @@
+CORREÇÃO JWT EXPIRED — VYBE
+
+Esta atualização adiciona renovação automática da sessão Supabase quando uma requisição autenticada recebe HTTP 401/JWT expired. A requisição original é repetida uma única vez com o novo access_token. A sessão renovada é persistida no armazenamento local e também atualiza a sessão administrativa.
+
+A lista de usuários mantém a opção de tentar novamente se a renovação não for possível. Nesse caso, o administrador deverá entrar novamente.
+
+A regra de planos permanece: um único plano ativo no perfil do usuário; os registros históricos de pagamentos não são apagados por esta correção. Nenhuma alteração SQL é necessária para tratar JWT expired.
+
+Instalação: substitua os arquivos do projeto pelo conteúdo desta pasta e publique. Depois atualize o navegador/PWA. Teste a administração com uma sessão que tenha refresh_token válido.

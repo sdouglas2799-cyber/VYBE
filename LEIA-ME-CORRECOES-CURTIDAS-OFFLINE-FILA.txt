@@ -1,0 +1,13 @@
+VYBE — CORREÇÕES DE CURTIDAS, OFFLINE E FILA DE REPRODUÇÃO
+
+Alterações nesta revisão:
+- A tela Curtidas mantém a ordem em que as músicas foram salvas e inicia a reprodução com a fila completa dessa coleção.
+- A tela Offline mostra somente faixas em lista vertical, sem cartões/pastas de álbuns, ordenadas pela data de download salva no dispositivo.
+- Ao iniciar uma faixa na coleção Offline, a fila é formada pelas faixas offline na mesma ordem exibida. A reprodução seguinte usa primeiro o arquivo local disponível.
+- A reprodução de um álbum offline passa a alimentar a fila com IDs das músicas da nuvem, compatíveis com o mecanismo comum de avanço e retorno.
+- O carregamento do endereço de áudio de uma mesma faixa é compartilhado enquanto a solicitação está em andamento, evitando pedidos duplicados simultâneos.
+- Mantidos os comandos de faixa anterior/próxima da Media Session para controles compatíveis, incluindo Bluetooth do carro.
+
+Observações:
+- O avanço automático depende do suporte do navegador, do sistema e do dispositivo Bluetooth aos controles de mídia. Não é possível garantir comportamento idêntico em todos os carros e aparelhos.
+- A validação realizada nesta entrega inclui verificação de sintaxe JavaScript e integridade do ZIP; não substitui testes reais em Android, iPhone e Bluetooth automotivo.

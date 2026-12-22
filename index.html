@@ -294,6 +294,7 @@
 <audio id="audio" preload="metadata"></audio>
 <script>
 const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all', previewStopAt=null, playQueue=[], playQueueIndex=-1, playbackRequest=0;
+const cloudUrlPending=new Map();
 const cloudUrlCache=new Map();
 const $=id=>document.getElementById(id), audio=$('audio');
 const volumeSlider=$('volumeSlider'), volumeValue=$('volumeValue'), muteVolume=$('muteVolume');
@@ -614,9 +615,17 @@ async function downloadAlbum(name){
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 }
 
-function renderOfflineMusic(downloaded){
+function renderOfflineMusic(downloaded,listOnly=false){
   const host=$('offlineMusicList'),empty=$('offlineMusicEmpty');
-  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner()));
+  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner())).slice().sort((a,b)=>(Number(a.added)||0)-(Number(b.added)||0));
+  if(listOnly){
+    host.innerHTML=items.map(t=>`<article class="card collection-track-row">${coverMarkup(t.coverUrl||t.albumCover||t.capa_url)}<div><div class="track-title">${safe(t.name||'Música')}</div><div class="track-artist">${safe(t.artist||'Biblioteca VYBE')}</div></div><div class="card-actions"><button class="small" data-offline-play="${safe(t.id)}">▶ Ouvir offline</button><button class="small" data-offline-remove="${safe(t.id)}">✕ Remover download</button></div></article>`).join('');
+    empty.classList.toggle('hidden',items.length>0);
+    const queue=items.map(t=>String(t.cloudId));
+    host.querySelectorAll('[data-offline-play]').forEach(b=>b.onclick=()=>{const local=items.find(t=>String(t.id)===String(b.dataset.offlinePlay));if(!local)return;playQueue=queue.slice();playQueueIndex=playQueue.indexOf(String(local.cloudId));playQueueCurrent();});
+    host.querySelectorAll('[data-offline-remove]').forEach(b=>b.onclick=async()=>{await deleteTrack(b.dataset.offlineRemove);tracks=await allTracks();renderOfflineMusic(tracks.filter(t=>t.cloudId),true);});
+    return;
+  }
   let folders=[];try{folders=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){}
   const validFolders=folders.filter(f=>(!f.ownerId||f.ownerId===playlistOwner())&&f.ids?.length&&f.ids.every(id=>items.some(t=>String(t.cloudId)===String(id))));
   const albumIds=new Set(validFolders.flatMap(f=>f.ids.map(String)));
@@ -629,8 +638,8 @@ function renderOfflineMusic(downloaded){
   host.innerHTML=folderMarkup+(singles.length?`<h3 class="section-head">Músicas baixadas individualmente</h3>${singlesMarkup}`:'');
   empty.classList.toggle('hidden',items.length>0);
   host.querySelectorAll('[data-offline-album-toggle]').forEach(b=>b.onclick=()=>{const el=$('offlineAlbumSongs'+b.dataset.offlineAlbumToggle);el.hidden=!el.hidden;b.textContent=el.hidden?'Abrir álbum':'Fechar álbum'});
-  host.querySelectorAll('[data-offline-album-play]').forEach(b=>b.onclick=()=>{const f=validFolders[Number(b.dataset.offlineAlbumPlay)];const ids=f.ids.map(id=>items.find(t=>String(t.cloudId)===String(id))?.id).filter(Boolean);playQueue=ids;playQueueIndex=0;if(ids.length)play(ids[0]);});
-  host.querySelectorAll('[data-offline-play]').forEach(b=>b.onclick=()=>play(b.dataset.offlinePlay));
+  host.querySelectorAll('[data-offline-album-play]').forEach(b=>b.onclick=()=>{const f=validFolders[Number(b.dataset.offlineAlbumPlay)];const ids=f.ids.map(id=>String(id)).filter(id=>items.some(t=>String(t.cloudId)===id));startQueue(ids);});
+  host.querySelectorAll('[data-offline-play]').forEach(b=>b.onclick=()=>{const local=items.find(t=>String(t.id)===String(b.dataset.offlinePlay));if(!local)return;playQueue=items.map(t=>String(t.cloudId));playQueueIndex=playQueue.indexOf(String(local.cloudId));playQueueCurrent();});
   host.querySelectorAll('[data-offline-remove]').forEach(b=>b.onclick=async()=>{const removed=items.find(t=>String(t.id)===String(b.dataset.offlineRemove));await deleteTrack(b.dataset.offlineRemove);if(removed?.cloudId){let fs=[];try{fs=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){};fs=fs.filter(f=>!f.ids?.includes(String(removed.cloudId)));localStorage.setItem(offlineAlbumStoreKey(),JSON.stringify(fs));}tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);else render();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Download removido deste dispositivo.';});
 }
 
@@ -651,9 +660,9 @@ function openLibraryCollection(which){
   if(which==='favorites'){
     const ids=cloudFavoriteIds();const songs=ids.map(id=>cloudTracks.find(t=>String(t.id)===String(id))).filter(Boolean);
     $('favoriteMusicList').innerHTML=songs.map(t=>{const local=tracks.find(x=>String(x.cloudId)===String(t.id)&&x.file?.size>0&&(!x.ownerId||x.ownerId===playlistOwner()));return `<article class="card collection-track-row">${coverMarkup(local?.coverUrl||local?.albumCover||t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')} · ${local?'Disponível offline':'Somente online'}</div></div>${cloudActions(t)}</article>`}).join('');
-    $('favoriteMusicEmpty').classList.toggle('hidden',songs.length>0);bindCloudButtons();
+    $('favoriteMusicEmpty').classList.toggle('hidden',songs.length>0);bindCloudButtons();$('favoriteMusicList').querySelectorAll('[data-cloudplay]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.cloudplay);playQueue=songs.map(x=>String(x.id));playQueueIndex=playQueue.indexOf(id);if(playQueueIndex>=0)playQueueCurrent();});
   }else{
-    renderOfflineMusic(tracks.filter(t=>t.cloudId));
+    renderOfflineMusic(tracks.filter(t=>t.cloudId),true);
   }
   // Leva a coleção aberta diretamente para a primeira faixa visível, sem saltar para o início da home.
   requestAnimationFrame(()=>{
@@ -727,9 +736,9 @@ async function loadCloudCatalog(force=false){
   }catch(e){$('cloudStatus').textContent='Não foi possível atualizar a nuvem';if(!cloudTracks.length)$('status').textContent='Catálogo: '+e.message;}
 }
 async function getCloudUrl(id){
-  const result=await supabaseRequest('/functions/v1/vybe-musica-url',{method:'POST',body:JSON.stringify({id})});
-  if(!result?.url)throw new Error(result?.erro||'O servidor não retornou o endereço da música.');
-  return result.url;
+  const key=String(id);if(cloudUrlPending.has(key))return cloudUrlPending.get(key);
+  const pending=(async()=>{const result=await supabaseRequest('/functions/v1/vybe-musica-url',{method:'POST',body:JSON.stringify({id:key})});if(!result?.url)throw new Error(result?.erro||'O servidor não retornou o endereço da música.');return result.url;})();
+  cloudUrlPending.set(key,pending);try{return await pending;}finally{cloudUrlPending.delete(key);}
 }
 async function playCloud(id){
   if(!userProfile?.ativo){$('status').textContent='Entre na sua conta para ouvir.';showAuth();return}

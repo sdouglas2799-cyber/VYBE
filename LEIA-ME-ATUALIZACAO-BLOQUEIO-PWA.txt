@@ -1,0 +1,13 @@
+VYBE — ATUALIZAÇÃO DA TELA DE ACESSO E PWA
+
+1. Publique todos os arquivos desta pasta na mesma hospedagem HTTPS, substituindo os arquivos anteriores.
+2. O VYBE já possui manifest.webmanifest e service worker; esta atualização renova o cache para entregar a nova versão.
+3. Android/Chrome: abra o link HTTPS e use Instalar app / Adicionar à tela inicial.
+4. PC/Chrome ou Edge: use o ícone Instalar na barra de endereço ou o menu do navegador > Instalar VYBE.
+5. iPhone/iPad: abra no Safari, toque em Compartilhar > Adicionar à Tela de Início.
+6. Na tela bloqueada, Verificar novamente consulta o servidor e recarrega o VYBE quando a conta estiver liberada.
+7. Quem terminou o período gratuito recebe mensagem específica; quem está com plano vencido ou aguardando confirmação recebe mensagem de pagamento.
+8. O botão Já paguei envia uma mensagem para a área de mensagens do painel administrativo. O administrador deve conferir o pagamento e liberar o plano manualmente.
+9. O acesso administrativo foi removido da tela pública de bloqueio. A administração continua acessível pelo fluxo de login administrativo existente.
+
+IMPORTANTE: o desbloqueio depende das funções e tabelas Supabase já configuradas no projeto, especialmente vybe_mensagens e as RPCs de verificação de acesso. Não há confirmação automática de pagamento.

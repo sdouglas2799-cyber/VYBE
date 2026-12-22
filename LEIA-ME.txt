@@ -1,40 +1,36 @@
-VYBE — ATUALIZAÇÃO DOS PLANOS E PAINEL ADMINISTRATIVO
+VYBE — ATUALIZAÇÃO DE TESTE (ETAPAS 1 E 2)
 
-PLANOS OFICIAIS
-- Gratuito: R$ 0,00, com anúncios. Continua disponível e não tem validade mensal.
-- Basic — Estudantes: R$ 10,90/mês, pode conter anúncios e funciona somente online (sem download offline).
-- Intermediário: R$ 19,90/mês, titular + 1 parceiro (2 usuários no total).
-- Premium: R$ 29,90/mês, titular + 2 convidados (3 usuários no total).
+O QUE FOI ATUALIZADO
+1. Álbuns: grade com no máximo 5 capas por linha no desktop; a linha seguinte começa automaticamente ao completar 5. Em telas menores, a grade se adapta.
+2. Pesquisa: posicionada imediatamente acima da seção de álbuns.
+3. Playlists: exibidas como capas/álbuns. Clicar no cartão abre a playlist. Dentro dela há Ouvir playlist, Renomear e Excluir.
+4. Sincronização: playlists e faixas de cada playlist ficam vinculadas ao ID da conta e sincronizam pela nuvem entre Android, iPhone e PC.
+5. Planos:
+   - Gratuito: 1 mês grátis.
+   - VYBE Básico: R$ 10,00/mês.
+   - VYBE Doe: R$ 25,00/mês — titular + 1 amigo.
+   - VYBE PREMIUM: R$ 40,00/mês — titular + 2 amigos.
+6. Regras internas: o mês gratuito libera todos os recursos; após 1 mês o acesso é bloqueado e a tela de planos é apresentada. Básico funciona online, sem downloads offline. DOE e PREMIUM permitem offline.
 
-VALIDADE
-Todos os planos pagos têm validade de 1 mês a partir da confirmação do pagamento. O plano Gratuito permanece sem vencimento.
-
-PAINEL ADMINISTRATIVO
-- A lista de usuários é exibida uma vez por perfil/ID.
-- Alterar o plano atualiza o perfil existente; não cria outro usuário.
-- Pagamentos aparecem em histórico separado e podem existir vários para o mesmo usuário.
-- Pagamentos pendentes, vencidos ou cancelados podem ser excluídos.
-- Pagamentos confirmados não podem ser excluídos, para preservar o histórico financeiro.
-
-ARQUIVOS IMPORTANTES
-- index.html: aplicativo e painel administrativo atualizados.
-- VYBE_planos_banner.png: banner promocional.
-- SQL_atualizacao_planos_mensais_admin.sql: migração do Supabase.
-- sw.js: cache do aplicativo.
-
-PASSOS
-1. Faça backup do Supabase.
-2. No Supabase > SQL Editor, execute APENAS SQL_atualizacao_planos_mensais_admin.sql.
-   Não execute novamente os scripts antigos SQL_solicitacoes_planos.sql,
-   SQL_painel_administrador.sql ou SQL_novos_planos_mensais.sql.
-3. Publique/substitua os arquivos do ZIP no GitHub Pages.
-4. Teste em janela anônima: login, planos, lista de usuários, registro de pagamento,
-   confirmação de pagamento, vencimento mensal e exclusão de pagamento não confirmado.
+IMPORTANTE — BANCO SUPABASE
+A sincronização de playlists e o controle do período gratuito precisam da migração SQL.
+1. Faça backup do projeto Supabase.
+2. Abra Supabase > SQL Editor.
+3. Execute APENAS SQL_atualizacao_planos_mensais_admin.sql (ou SQL_etapa1_etapa2.sql). Os dois arquivos têm o mesmo conteúdo; execute somente um deles.
+4. Confira se a execução terminou sem erros.
+5. Publique/substitua os arquivos da pasta VYBE no GitHub Pages ou na hospedagem usada pelo projeto.
 
 PAGAMENTOS
-A cobrança continua manual. Não há gateway ou recorrência automática integrada.
+A cobrança continua manual, conforme o fluxo administrativo já existente. Ao confirmar um pagamento, o plano pago é ativado por um mês. Não foi integrado gateway nem cobrança recorrente automática.
 
-COMPARTILHAMENTO
-Intermediário permite registrar 1 convidado e Premium 2. Os registros são acompanhados
-pelo administrador; a validação do convidado e liberação automática de uma conta separada
-ainda não estão implementadas.
+SINCRONIZAÇÃO DE PLAYLISTS
+Após executar a migração, entre na mesma conta VYBE em cada aparelho. As playlists locais existentes são migradas para a conta na primeira sincronização com a nuvem. Downloads de áudio continuam guardados individualmente em cada dispositivo; somente a lista de músicas da playlist é sincronizada.
+
+TESTES RECOMENDADOS
+- Verifique a grade de álbuns em PC, tablet e celular.
+- Crie playlist, adicione músicas, renomeie, abra, reproduza e exclua.
+- Entre com a mesma conta em outro aparelho e confirme que a playlist aparece.
+- Cadastre uma conta gratuita e confira a validade de 1 mês.
+- Confirme que o Básico bloqueia downloads offline.
+- Confirme que DOE e PREMIUM permitem downloads offline.
+- No painel, confira os valores R$ 10,00, R$ 25,00 e R$ 40,00.

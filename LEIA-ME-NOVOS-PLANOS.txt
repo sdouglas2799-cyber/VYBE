@@ -1,28 +1,36 @@
-VYBE — ATUALIZAÇÃO DE PLANOS MENSAIS
+VYBE — ATUALIZAÇÃO DE TESTE (ETAPAS 1 E 2)
 
-Planos configurados no frontend:
-- Gratuito: R$ 0,00, com anúncios.
-- Basic — Estudantes: R$ 10,90/mês, pode conter anúncios e funciona somente online (sem download offline).
-- Intermediário: R$ 19,90/mês, titular + 1 parceiro (2 usuários no total).
-- Premium: R$ 29,90/mês, titular + 2 convidados (3 usuários no total).
+O QUE FOI ATUALIZADO
+1. Álbuns: grade com no máximo 5 capas por linha no desktop; a linha seguinte começa automaticamente ao completar 5. Em telas menores, a grade se adapta.
+2. Pesquisa: posicionada imediatamente acima da seção de álbuns.
+3. Playlists: exibidas como capas/álbuns. Clicar no cartão abre a playlist. Dentro dela há Ouvir playlist, Renomear e Excluir.
+4. Sincronização: playlists e faixas de cada playlist ficam vinculadas ao ID da conta e sincronizam pela nuvem entre Android, iPhone e PC.
+5. Planos:
+   - Gratuito: 1 mês grátis.
+   - VYBE Básico: R$ 10,00/mês.
+   - VYBE Doe: R$ 25,00/mês — titular + 1 amigo.
+   - VYBE PREMIUM: R$ 40,00/mês — titular + 2 amigos.
+6. Regras internas: o mês gratuito libera todos os recursos; após 1 mês o acesso é bloqueado e a tela de planos é apresentada. Básico funciona online, sem downloads offline. DOE e PREMIUM permitem offline.
 
-ARQUIVOS IMPORTANTES
-- index.html: interface e regras do app.
-- VYBE_planos_banner.png: banner visual para a página de planos; pode ser compartilhado separadamente.
-- SQL_novos_planos_mensais.sql: migração do Supabase e função de confirmação de pagamento.
-- sw.js: cache atualizado para incluir o banner.
-
-PASSOS ANTES DE PUBLICAR
-1. Faça backup do banco Supabase.
-2. Abra Supabase > SQL Editor e execute SQL_novos_planos_mensais.sql uma única vez. Confira se terminou sem erros.
-3. Publique os arquivos do ZIP no GitHub Pages, substituindo os arquivos anteriores.
-4. Teste em janela anônima e em celular: cadastro, login, download Basic bloqueado, compartilhamento e confirmação de pagamento no painel.
+IMPORTANTE — BANCO SUPABASE
+A sincronização de playlists e o controle do período gratuito precisam da migração SQL.
+1. Faça backup do projeto Supabase.
+2. Abra Supabase > SQL Editor.
+3. Execute APENAS SQL_atualizacao_planos_mensais_admin.sql (ou SQL_etapa1_etapa2.sql). Os dois arquivos têm o mesmo conteúdo; execute somente um deles.
+4. Confira se a execução terminou sem erros.
+5. Publique/substitua os arquivos da pasta VYBE no GitHub Pages ou na hospedagem usada pelo projeto.
 
 PAGAMENTOS
-A cobrança continua MANUAL. O administrador registra o pagamento pendente e, ao selecionar “pago”, o novo RPC ativa o plano por 1 mês a partir da confirmação. Não existe cobrança recorrente automática/gateway integrado.
+A cobrança continua manual, conforme o fluxo administrativo já existente. Ao confirmar um pagamento, o plano pago é ativado por um mês. Não foi integrado gateway nem cobrança recorrente automática.
 
-COMPARTILHAMENTO
-A interface limita o registro de convites a 1 no Intermediário e 2 no Premium. Os convites ficam registrados para acompanhamento administrativo; este código não realiza por si só a validação do convidado nem libera automaticamente uma conta separada.
+SINCRONIZAÇÃO DE PLAYLISTS
+Após executar a migração, entre na mesma conta VYBE em cada aparelho. As playlists locais existentes são migradas para a conta na primeira sincronização com a nuvem. Downloads de áudio continuam guardados individualmente em cada dispositivo; somente a lista de músicas da playlist é sincronizada.
 
-OBSERVAÇÃO
-O banner é uma peça promocional; os detalhes funcionais e acessíveis dos planos também estão escritos nos cartões HTML.
+TESTES RECOMENDADOS
+- Verifique a grade de álbuns em PC, tablet e celular.
+- Crie playlist, adicione músicas, renomeie, abra, reproduza e exclua.
+- Entre com a mesma conta em outro aparelho e confirme que a playlist aparece.
+- Cadastre uma conta gratuita e confira a validade de 1 mês.
+- Confirme que o Básico bloqueia downloads offline.
+- Confirme que DOE e PREMIUM permitem downloads offline.
+- No painel, confira os valores R$ 10,00, R$ 25,00 e R$ 40,00.

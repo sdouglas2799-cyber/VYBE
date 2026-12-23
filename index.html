@@ -368,6 +368,57 @@ async function fetchAccessStatus(){
   applyAccessState(); return allowed;
 }
 const VYBE_ADMIN_ID='58d327b0-155b-4f04-a92b-24d917d9ecba';
+async function getFreshAdminToken(forceRefresh=false){
+  const current=(adminSession?.user?.id===VYBE_ADMIN_ID?adminSession:(userSession?.user?.id===VYBE_ADMIN_ID?userSession:null));
+  const savedToken=sessionStorage.getItem('vybe-admin-token')||'';
+  if(!current?.refresh_token){
+    const token=current?.access_token||savedToken;
+    if(!token)throw new Error('Sessão administrativa ausente. Entre novamente como administrador.');
+    return token;
+  }
+  const nowSec=Math.floor(Date.now()/1000);
+  let expSec=0;
+  try{
+    const parts=(current.access_token||'').split('.');
+    if(parts.length===3){
+      const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+      expSec=Number(payload.exp||0);
+    }
+  }catch(_e){}
+  const needsRefresh=forceRefresh||!current.access_token||!expSec||(expSec-nowSec)<=90;
+  if(!needsRefresh)return current.access_token;
+  if(!navigator.onLine)throw new Error('A sessão expirou. Conecte-se à internet e entre novamente como administrador.');
+  const resp=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',
+    headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:current.refresh_token})
+  });
+  const raw=await resp.text();
+  let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!resp.ok||!data?.access_token)throw new Error('Sessão expirada. Entre novamente como administrador.');
+  const updated={...current,...data,user:data.user||current.user};
+  adminSession=updated;
+  if(userSession?.user?.id===VYBE_ADMIN_ID)userSession=updated;
+  sessionStorage.setItem('vybe-admin-token',updated.access_token);
+  try{localStorage.setItem(USER_SESSION_KEY,JSON.stringify(updated));}catch(_e){}
+  return updated.access_token;
+}
+async function storageUploadWithRetry(objectPath, body, contentType){
+  const encodedPath=objectPath.split('/').map(encodeURIComponent).join('/');
+  const url=SUPABASE_URL+'/storage/v1/object/Musicas/'+encodedPath;
+  let token=await getFreshAdminToken(false);
+  let resp=await fetch(url,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':contentType},body});
+  if(resp.status===401||resp.status===403){
+    const txt=await resp.text();
+    if(/exp|jwt|expired|unauthorized/i.test(txt)||resp.status===401){
+      token=await getFreshAdminToken(true);
+      resp=await fetch(url,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':contentType},body});
+    }else{
+      throw new Error('Storage HTTP '+resp.status+': '+txt.slice(0,180));
+    }
+  }
+  return resp;
+}
 function isAdminSession(){return userSession?.user?.id===VYBE_ADMIN_ID || adminSession?.user?.id===VYBE_ADMIN_ID;}
 function updateBlockedMessage(){
   if(isAdminSession()){$('blockedOverlay')?.classList.add('hidden');return;}
@@ -936,7 +987,7 @@ async function uploadCloudMusic(){
   try{
     $('uploadCloudBtn').disabled=true;$('adminMessage').textContent='Enviando arquivo para a nuvem...';
     const cleanName=file.name.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9._ -]/g,'_');const path=crypto.randomUUID()+'_'+cleanName;
-    const upload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':file.type||'audio/mpeg'},body:file});
+    const upload=await storageUploadWithRetry(path,file,file.type||'audio/mpeg');
     if(!upload.ok){const msg=await upload.text();throw new Error('Storage: '+msg)}
     await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:artist||null,album_nome:$('cloudAlbum').value.trim()||null,storage_path:path,ativo:true})});
     $('cloudTitle').value='';$('cloudArtist').value='';$('cloudAlbum').value='';$('cloudFile').value='';
@@ -961,7 +1012,7 @@ async function uploadFolder(){
  $('folderUploadProgress').textContent=`Preparando envio: 0 de ${files.length}...`;
  try{
   let coverPath=null;
-  if(coverFile){const optimized=await optimizeCover(coverFile);const mime=optimized.type||coverFile.type||'image/jpeg';coverPath='capas/'+crypto.randomUUID()+'.'+coverFileExtension(optimized,coverFile);const coverUpload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+coverPath.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':mime},body:optimized});if(!coverUpload.ok)throw new Error('Falha ao enviar capa: '+(await coverUpload.text()).slice(0,180));}
+  if(coverFile){const optimized=await optimizeCover(coverFile);const mime=optimized.type||coverFile.type||'image/jpeg';coverPath='capas/'+crypto.randomUUID()+'.'+coverFileExtension(optimized,coverFile);const coverUpload=await storageUploadWithRetry(coverPath,optimized,mime);if(!coverUpload.ok)throw new Error('Falha ao enviar capa: '+(await coverUpload.text()).slice(0,180));}
   for(const file of files){
    const title=file.name.replace(/\.[^.]+$/,'');
    try{
@@ -969,7 +1020,7 @@ async function uploadFolder(){
     const path=crypto.randomUUID()+'_'+cleanName;
     const upload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':file.type||'audio/mpeg'},body:file});
     if(!upload.ok)throw new Error('Storage HTTP '+upload.status+': '+(await upload.text()).slice(0,180));
-    try{await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+adminSession.access_token,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:$('cloudArtist').value.trim()||null,album_nome:album||null,storage_path:path,capa_path:coverPath,ativo:true})});}
+    try{const activeAdminToken=await getFreshAdminToken(false);await supabaseRequest('/rest/v1/vybe_musicas',{method:'POST',headers:{Authorization:'Bearer '+activeAdminToken,Prefer:'return=minimal'},body:JSON.stringify({titulo:title,artista:$('cloudArtist').value.trim()||null,album_nome:album||null,storage_path:path,capa_path:coverPath,ativo:true})});}
     catch(dbError){await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+encodeURIComponent(path),{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token}});throw new Error('Cadastro: '+dbError.message);}
    }catch(e){failures.push(`${file.name}: ${e.message}`);}
    done++;$('folderUploadProgress').textContent=`Enviando ${done} de ${files.length} — ${Math.round(done/files.length*100)}% concluído. Falhas: ${failures.length}.`;
@@ -1018,7 +1069,7 @@ async function updateExistingAlbumCover(){
  btn.disabled=true;status.textContent='Preparando e enviando a nova capa...';let newPath=null;
  try{
   const optimized=await optimizeCover(file),mime=optimized.type||file.type||'image/jpeg';newPath='capas/'+crypto.randomUUID()+'.'+coverFileExtension(optimized,file);
-  const upload=await fetch(SUPABASE_URL+'/storage/v1/object/Musicas/'+newPath.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+adminSession.access_token,'Content-Type':mime},body:optimized});
+  const upload=await storageUploadWithRetry(newPath,optimized,mime);
   if(!upload.ok)throw new Error('Falha ao enviar capa: '+(await upload.text()).slice(0,220));
   const filter=encodeURIComponent(album);
   const updated=await supabaseRequest('/rest/v1/vybe_musicas?album_nome=eq.'+filter,{method:'PATCH',headers:{...authHeaders(adminSession.access_token),Prefer:'return=representation'},body:JSON.stringify({capa_path:newPath})});

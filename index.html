@@ -491,6 +491,14 @@ async function loadUserProfile(){
 }
 function showAuth(){ $('authOverlay').classList.remove('hidden'); }
 function hideAuth(){ $('authOverlay').classList.add('hidden'); }
+// Após autenticar, levar o usuário ao início do VYBE; o bloqueio de plano, se houver, continua sendo aplicado sobre a página inicial.
+function goToVybeHome(){
+  hideAuth();
+  $('authTitle').textContent='Bem-vindo ao VYBE';
+  $('accountPanel').classList.add('hidden');
+  $('authForm').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 function validEmailAddress(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||'').trim())}
 function setAuthBusy(busy,buttonId){
   ['signupBtn','signinBtn'].forEach(id=>{const b=$(id);if(b){b.disabled=!!busy;b.setAttribute('aria-busy',busy?'true':'false')}});
@@ -508,7 +516,7 @@ async function signUpUser(){
     if(result?.access_token){
       userSession={...result,expires_at:Date.now()/1000+(result.expires_in||3600)};
       localStorage.setItem(USER_SESSION_KEY,JSON.stringify(userSession));
-      try{await loadUserProfile();await validateAccess();hideAuth();setAuthMessage('Conta criada com sucesso. Bem-vindo ao VYBE!');}
+      try{await loadUserProfile();await validateAccess();goToVybeHome();setAuthMessage('Conta criada com sucesso. Bem-vindo ao VYBE!');}
       catch(profileError){setAuthMessage('Sua conta foi criada, mas o perfil ainda não foi disponibilizado. Confirme seu e-mail, entre novamente ou peça à administração para verificar o cadastro. Detalhe: '+profileError.message);}
     }else{
       $('userPassword').value='';$('userPassword').setAttribute('autocomplete','current-password');
@@ -533,8 +541,8 @@ async function signInUser(){
     if(userSession.user?.id===VYBE_ADMIN_ID){await openAdminDashboard();return;}
     try{await loadUserProfile();await validateAccess();}
     catch(profileError){setAuthMessage('Login realizado, mas não foi possível carregar seu perfil. Confira a confirmação do e-mail ou contate a administração. Detalhe: '+profileError.message);return;}
-    hideAuth();
-    if(!userProfile?.ativo){showAccountPanel();setAuthMessage('Seu acesso está suspenso ou seu plano venceu. Você ainda pode falar com a administração nesta tela.');}
+    goToVybeHome();
+    if(!userProfile?.ativo || appAllowed!==true)setAuthMessage('Bem-vindo ao VYBE. Seu acesso está bloqueado ou aguardando validação; consulte as opções exibidas na tela inicial.');
     else setAuthMessage('Bem-vindo ao VYBE!');
   }catch(e){
     const msg=String(e.message||'');
@@ -549,7 +557,7 @@ async function restoreUserSession(){
     if(!userSession?.access_token)return false;
     if(!navigator.onLine){
       if(userSession.user?.id===VYBE_ADMIN_ID){adminSession=userSession;applyAccessState();$('authOverlay').classList.add('hidden');$('adminOverlay').classList.remove('hidden');$('adminLogin').classList.add('hidden');$('adminControls').classList.remove('hidden');$('adminMessage').textContent='Sessão administrativa salva. Conecte-se à internet para gerenciar o VYBE.';return true;}
-      userProfile=JSON.parse(localStorage.getItem('vybe-user-profile')||'null');if(!userProfile)return false;appAllowed=localPlanIsExpired()?false:true;applyAccessState();updateUpgradeBanner();$('accountOpen').textContent=planLabel(userProfile.plano)+' · Minha conta';hideAuth();return true;
+      userProfile=JSON.parse(localStorage.getItem('vybe-user-profile')||'null');if(!userProfile)return false;appAllowed=localPlanIsExpired()?false:true;applyAccessState();updateUpgradeBanner();$('accountOpen').textContent=planLabel(userProfile.plano)+' · Minha conta';goToVybeHome();return true;
     }
     if(userSession.expires_at && Date.now()/1000>userSession.expires_at-60){
       if(!userSession.refresh_token||!navigator.onLine)return false;
@@ -559,7 +567,7 @@ async function restoreUserSession(){
     }
     if(userSession.user?.id===VYBE_ADMIN_ID){await openAdminDashboard();return true;}
     await loadUserProfile();
-    hideAuth();if(!userProfile?.ativo)showAccountPanel();return true;
+    goToVybeHome();return true;
   }catch(e){setAuthMessage('Entre novamente: '+e.message);return false}
 }
 function logoutUser(){userSession=null;adminSession=null;userProfile=null;appAllowed=null;localStorage.removeItem(USER_SESSION_KEY);localStorage.removeItem('vybe-user-profile');localStorage.removeItem(ACCESS_CACHE);$('accountOpen').textContent='Entrar / Cadastro';hideAuth();$('blockedOverlay').classList.add('hidden');updateUpgradeBanner();window.scrollTo({top:0,behavior:'smooth'});}

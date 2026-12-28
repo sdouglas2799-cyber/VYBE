@@ -1,0 +1,22 @@
+VYBE — TESTE DA TELA DE VALIDADE DOS PLANOS
+
+Esta versão parte do pacote VYBE v12 e ajusta a apresentação da tela de bloqueio:
+
+1. GRATUITO: a tela informando que o período gratuito terminou aparece somente depois do fim dos 30 dias.
+2. INDIVIDUAL: a mensagem de plano vencido aparece somente depois do fim dos 30 dias de validade mensal.
+3. PLANO ATIVO E DENTRO DA VALIDADE: o usuário continua acessando o VYBE normalmente.
+4. PAGAMENTO PENDENTE: solicitar liberação não ativa o plano. A administração precisa confirmar o pagamento.
+5. SUSPENSÃO MANUAL: continua bloqueando o acesso, mas recebe uma mensagem própria, sem ser apresentada como vencimento do plano.
+
+CORREÇÃO TÉCNICA:
+A verificação local da data de vencimento foi ajustada para ser síncrona. Antes, ela retornava uma Promise e podia ser interpretada incorretamente como verdadeira, causando bloqueio indevido. O cache do PWA também foi atualizado para forçar a instalação dos arquivos novos.
+
+TESTES RECOMENDADOS:
+- Conta Gratuita com fim_plano futuro e ativo=true: deve entrar.
+- Conta Gratuita com fim_plano passado: deve mostrar período gratuito encerrado.
+- Conta Individual (basic) com fim_plano futuro e ativo=true: deve entrar.
+- Conta Individual (basic) com fim_plano passado: deve mostrar plano Individual vencido.
+- Pagamento apenas solicitado, sem confirmação administrativa: não deve liberar.
+- Pagamento confirmado pela Base ADM: deve liberar e iniciar nova validade de 30 dias.
+
+IMPORTANTE: os testes de validade dependem dos campos plano, ativo e fim_plano corretos no Supabase e das funções de validação já instaladas. Não é necessário alterar a identidade visual nem a biblioteca musical para esta correção.

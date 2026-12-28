@@ -1,4 +1,4 @@
-const CACHE='vybe-shell-v27-two-plans-sync';
+const CACHE='vybe-shell-v28-expiry-lock-screen';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./VYBE_icon.png','./VYBE_icon_180.png','./VYBE_icon_192.png','./VYBE_icon_512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));

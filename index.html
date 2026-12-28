@@ -422,7 +422,8 @@ function updateBlockedMessage(){
   const expired=!!userProfile&&localPlanIsExpired();
   const trial=userProfile?.plano==='gratuito';
   if(trial&&expired){title.textContent='Seu período gratuito terminou';description.textContent='Sua experiência gratuita de 30 dias terminou. Assine o VYBE Individual por R$ 10,00/mês para continuar usando o aplicativo.';}
-  else if(expired||userProfile?.ativo===false){title.textContent='Seu plano está vencido ou aguardando confirmação';description.textContent='Seu período de 30 dias terminou. Para continuar, solicite o VYBE Individual por R$ 10,00/mês. Se já realizou o pagamento, peça a conferência à administração.';}
+  else if(userProfile?.plano==='basic'&&expired){title.textContent='Seu plano Individual venceu';description.textContent='O período mensal do VYBE Individual terminou. Para continuar, solicite a renovação por R$ 10,00/mês. Se já realizou o pagamento, peça a conferência à administração.';}
+  else if(userProfile?.ativo===false){title.textContent='Acesso suspenso ou aguardando confirmação';description.textContent='Seu acesso está aguardando uma liberação da administração. Se já realizou o pagamento, solicite a conferência.';}
   else{title.textContent='Não foi possível confirmar seu acesso';description.textContent='Toque em Verificar novamente para consultar sua assinatura. É necessário estar conectado à internet.';}
 }
 function applyAccessState(){
@@ -452,9 +453,10 @@ async function openAdminDashboard(){
     $('adminMessage').textContent='Acesso administrativo autorizado.';
   }catch(e){$('adminMessage').textContent='Acesso autorizado. Não foi possível atualizar todos os dados: '+e.message;}
 }
-async function localPlanIsExpired(){
+function localPlanIsExpired(){
   if(!userProfile?.fim_plano)return true;
-  return new Date(userProfile.fim_plano).getTime()<=Date.now();
+  const expiry=Date.parse(userProfile.fim_plano);
+  return !Number.isFinite(expiry)||expiry<=Date.now();
 }
 async function validateAccess(){
   const readCachedAccess=()=>{try{return JSON.parse(localStorage.getItem(ACCESS_CACHE)||'null')}catch{return null}};

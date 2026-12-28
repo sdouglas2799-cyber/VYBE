@@ -1,3 +1,5 @@
+DOCUMENTO DE ETAPA ANTERIOR — consulte LEIA-ME-NOVA-ETAPA-DOIS-PLANOS.txt para as regras atuais de planos, teste gratuito, sincronização e publicação.
+
 VYBE — ATUALIZAÇÃO DE TESTE (ETAPAS 1 E 2)
 
 O QUE FOI ATUALIZADO

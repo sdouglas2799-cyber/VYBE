@@ -1,0 +1,53 @@
+VYBE — ATUALIZAÇÃO DE TESTE: DOIS PLANOS E SINCRONIZAÇÃO
+
+ESTRUTURA COMERCIAL
+1. VYBE Gratuito: 30 dias de experiência completa, com todos os recursos liberados, online e offline, sem anúncios.
+2. VYBE Individual: R$ 10,00 por mês, com todos os recursos liberados, online e offline, sem anúncios.
+3. Depois dos 30 dias gratuitos, o acesso da conta é bloqueado e o aplicativo apresenta a opção de contratar o VYBE Individual.
+4. O acesso pago só é liberado após pagamento externo e confirmação manual pelo administrador.
+5. Não há cobrança automática.
+
+ALTERAÇÕES NESTA VERSÃO
+- Removidas da interface as opções VYBE Doe, VYBE Premium e VYBE Básico.
+- A antiga modalidade basic passa a ser exibida como VYBE Individual.
+- Novas contas iniciam obrigatoriamente o período gratuito de 30 dias.
+- A validação do acesso verifica o vencimento da conta também quando o aparelho está sem internet, usando a data de validade armazenada localmente. Ao reconectar, o servidor confirma o estado real.
+- Downloads offline ficam disponíveis durante o período válido para ambos os planos.
+- Favoritos de músicas da nuvem passam a sincronizar pela conta usando a tabela vybe_favoritas.
+- Playlists continuam sincronizadas pela conta usando vybe_playlists.
+- O botão Sair da conta encerra a sessão e retorna à página inicial do VYBE.
+- O cache do PWA foi atualizado para forçar a instalação dos novos arquivos.
+
+IMPORTANTE — SUPABASE
+1. Faça backup do projeto.
+2. Abra Supabase > SQL Editor.
+3. Execute uma única vez o arquivo SQL_VYBE_DOIS_PLANOS_E_SINCRONIZACAO.sql.
+4. Confira se a execução terminou sem erros.
+5. Publique todos os arquivos da pasta VYBE na hospedagem, substituindo os anteriores.
+
+MIGRAÇÃO E COMPATIBILIDADE
+- Perfis que estavam nos planos universitario, intermediario ou premium são convertidos para basic, que passa a representar VYBE Individual.
+- O histórico de pagamentos não é apagado.
+- Os registros antigos de pagamentos permanecem para consulta; novas cobranças administrativas devem usar VYBE Individual por R$ 10,00.
+- As playlists existentes continuam na tabela vybe_playlists.
+- Os favoritos locais já existentes no navegador são enviados à conta na primeira sincronização após o login.
+
+LIMITES IMPORTANTES DO OFFLINE
+- O vencimento é verificado localmente com base na data fim_plano salva no aparelho. Se o usuário ficar sem internet, o aparelho consegue bloquear ao chegar à validade conhecida.
+- Uma alteração administrativa feita no servidor enquanto o aparelho está totalmente offline só será conhecida quando ele reconectar.
+- O áudio baixado continua armazenado em cada dispositivo. A lista de favoritos e playlists sincroniza, mas os arquivos locais não são copiados automaticamente entre aparelhos.
+- Conteúdo ao vivo do VYBE FM exige internet. Conteúdos gravados poderão ser baixados quando houver autorização de distribuição.
+
+TESTES RECOMENDADOS
+1. Criar uma nova conta e confirmar o início de 30 dias.
+2. Entrar em PC, Android e iPhone com a mesma conta.
+3. Curtir uma música da nuvem em um aparelho e verificar nos outros.
+4. Criar uma playlist em um aparelho e verificar nos outros.
+5. Baixar uma música no plano Gratuito e reproduzi-la sem internet.
+6. Simular vencimento no ambiente de teste e verificar bloqueio e convite do Individual.
+7. Solicitar pagamento e confirmar que somente a aprovação do administrador libera o Individual.
+8. Sair da conta e confirmar o retorno à página inicial.
+9. Conferir que os planos antigos não aparecem na interface pública ou administrativa.
+
+ATENÇÃO
+Não execute novamente os SQLs antigos de etapas anteriores sem necessidade. Esta migração é complementar e deve ser executada uma única vez.

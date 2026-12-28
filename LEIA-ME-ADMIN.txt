@@ -1,31 +1,27 @@
-VYBE — PAINEL ADMINISTRATIVO
+VYBE — PAINEL ADMINISTRATIVO (VERSÃO ATUAL)
 
-Esta versão reúne as áreas administrativas:
-- Usuários e planos (consultar, alterar plano, ativar ou suspender);
-- Pagamentos (registro e atualização manual de status);
-- Mensagens dos usuários (visualizar e marcar como respondida);
-- Compartilhamentos Premium (consultar os e-mails registrados);
-- Solicitações de mudança de plano (aprovar ou recusar);
-- Bloqueio/liberação geral do VYBE;
+O painel administrativo mantém:
+- Usuários e planos: consultar, alterar, ativar ou suspender.
+- Pagamentos: registrar, conferir, aprovar ou rejeitar manualmente.
+- Mensagens dos usuários.
+- Solicitações de mudança de plano.
+- Bloqueio/liberação geral do VYBE.
 - Envio de músicas para a biblioteca na nuvem.
 
-AJUSTE DESTA VERSÃO
-O painel administrativo agora tem rolagem própria e largura maior para que todas as áreas possam ser acessadas em celulares e computadores. O cache do PWA foi atualizado para v6 para forçar a substituição dos arquivos antigos.
+PLANOS ATUAIS
+- VYBE Gratuito: experiência completa por 30 dias.
+- VYBE Individual: R$ 10,00/mês, liberado após confirmação manual do pagamento.
+- A interface administrativa oferece somente Gratuito e Individual.
+- Registros de pagamentos e compartilhamentos antigos são mantidos como histórico; não apague tabelas antigas.
 
-SUPABASE
-O arquivo SQL_painel_administrador.sql cria as estruturas do painel e pressupõe que a Etapa 4 já esteja instalada, incluindo vybe_admins, vybe_usuarios e vybe_solicitacoes. O arquivo SQL_solicitacoes_planos.sql cria a estrutura de solicitações.
+BANCO DE DADOS
+Antes de publicar esta versão, execute uma única vez:
+SQL_VYBE_DOIS_PLANOS_E_SINCRONIZACAO.sql
 
-Se os dois scripts já foram executados com sucesso no Supabase, NÃO é necessário executá-los novamente. Se ainda faltar algum, execute somente o script pendente no Supabase > SQL Editor.
+O script cria a tabela de favoritos sincronizados e atualiza as regras de validade e aprovação. Não execute novamente scripts antigos de etapas já instaladas.
 
-LIMITAÇÕES DESTA ETAPA
-- Pagamentos são controlados manualmente; ainda não há cobrança automática por Pix ou cartão. Marcar um pagamento como pago registra o status, mas não substitui a confirmação e ativação do plano pelo administrador.
-- O compartilhamento Premium registra o e-mail informado; ainda não valida automaticamente o amigo nem libera uma conta para ele.
+PAGAMENTOS
+A cobrança é externa e a liberação é manual. O usuário solicita a conferência; o administrador verifica o recebimento e confirma o pagamento. A confirmação ativa o VYBE Individual por 30 dias. Não há gateway ou renovação automática.
 
 PUBLICAÇÃO
-Depois de revisar e testar, substitua os arquivos do site pelos arquivos desta pasta VYBE no GitHub Pages. Em seguida, feche e reabra o PWA para receber a atualização. Não compartilhe senha, access token ou chave secreta.
-
-ATUALIZAÇÃO — CONTATO, VENCIMENTO E TROCA DE PLANO
-- A tela de VYBE bloqueado agora oferece o botão “Informar pagamento / falar com a administração”. O usuário entra na própria conta e envia uma mensagem com os dados do pagamento/comprovante; ela aparece em “Mensagens dos usuários” no painel administrativo. O pagamento continua sendo conferido e liberado manualmente pelo administrador.
-- Na Minha conta, aparece um alerta quando o plano vence em até 5 dias e quando já venceu. O alerta é exibido dentro do aplicativo quando o usuário abre a conta; não é e-mail nem notificação push.
-- O painel de usuários permite aplicar o plano escolhido, substituindo o plano atual no perfil. O perfil guarda apenas um plano atual por usuário. Os registros de pagamentos permanecem como histórico e não são apagados.
-- Execute SQL_atualizacao_planos_alertas.sql uma vez no Supabase para atualizar a função administrativa. Os demais SQLs já executados não precisam ser repetidos.
+Substitua os arquivos do site pelos arquivos desta pasta VYBE. Não compartilhe senha, access token ou chave service_role.

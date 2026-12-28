@@ -214,6 +214,14 @@
     .playlist-card.album-open:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
     @media(max-width:760px){#cloudAlbums,#playlists{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
     @media(max-width:480px){#cloudAlbums,#playlists{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+    .album-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 8px;padding:10px 12px;border:1px solid #382849;border-radius:12px;background:#171020;color:#cbbbd9;font-size:12px}
+    .album-page-actions{display:flex;align-items:center;gap:10px}.album-page-actions button:disabled{opacity:.4;cursor:not-allowed}
+    #cloudTracks.search-track-results{display:flex!important;flex-direction:column;gap:8px;overflow:visible;padding:0}
+    #cloudTracks.search-track-results>.album-track-row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(130px,auto);align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 14px}
+    #cloudTracks.search-track-results>.album-track-row .cover{width:52px;height:52px;aspect-ratio:1;margin:0;border-radius:8px}
+    #cloudTracks.search-track-results>.album-track-row .card-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin:0}
+    #cloudTracks.search-track-results>.album-track-row .small{padding:6px 8px;font-size:11px}
+    @media(max-width:650px){.album-pagination{align-items:flex-start;flex-direction:column}.album-page-actions{width:100%;justify-content:space-between}.album-page-actions span{font-size:11px}#cloudTracks.search-track-results>.album-track-row{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:9px}#cloudTracks.search-track-results>.album-track-row .cover{width:42px;height:42px}#cloudTracks.search-track-results>.album-track-row .card-actions{grid-column:2;justify-content:flex-start}}
 
   </style>
 </head>
@@ -222,7 +230,7 @@
   <div class="side-brand"><span class="side-logo">♫</span><span>VYBE</span></div>
   <div class="side-label">SUA BIBLIOTECA</div>
   <a class="side-link active" href="#inicio">⌂ <span>Início</span></a>
-  <a class="side-link" href="#albuns">▣ <span>Álbuns</span></a>
+  <a class="side-link" href="#albuns" data-library-nav="albums">▣ <span>Álbuns</span></a>
   <a class="side-link" href="#playlists" data-library-nav="playlists">▤ <span>Playlists</span></a>
   <a class="side-link" href="#favoriteCollectionView" data-library-nav="favorites">♡ <span>Minhas curtidas</span></a>
   <a class="side-link" href="#offlineCollectionView" data-library-nav="offline">↓ <span>Músicas offline</span></a>
@@ -257,6 +265,8 @@
   <div class="tools search-only"><input id="search" class="search" placeholder="⌕  Buscar música, banda ou artista..."></div>
   <div class="section-head" id="albuns"><h2>Álbuns</h2><span>Ouça uma coleção por vez</span></div>
   <div id="cloudAlbums" class="cards" style="margin-top:14px"></div>
+  <div id="albumPagination" class="album-pagination" aria-label="Paginação dos álbuns"></div>
+  <div id="searchResultsHead" class="section-head" style="display:none;margin-top:22px"><h2>♫ Músicas encontradas</h2><span id="searchResultsCount"></span></div>
   <div id="cloudAlbumsEmpty" class="empty hidden" style="margin-top:14px">Ainda não há álbuns cadastrados.</div>
   <div class="section-head"><h2>Suas playlists</h2><span>Suas coleções personalizadas</span></div>
   <div class="playlist-tools"><button class="primary" id="createPlaylistBtn" type="button">＋ Criar playlist</button></div>
@@ -303,7 +313,8 @@
 </footer>
 <audio id="audio" preload="metadata"></audio>
 <script>
-const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all', previewStopAt=null, playQueue=[], playQueueIndex=-1, playbackRequest=0;
+const DB_NAME='vybe-library', STORE='tracks'; let db, tracks=[], cloudTracks=[], currentId=null, currentUrl=null, filter='all', previewStopAt=null, playQueue=[], playQueueIndex=-1, playbackRequest=0, albumPage=1;
+const ALBUMS_PER_PAGE=10;
 const cloudUrlPending=new Map();
 const cloudUrlCache=new Map();
 const $=id=>document.getElementById(id), audio=$('audio');
@@ -783,18 +794,35 @@ function addTrackToPlaylist(id){const lists=getPlaylists();const menu=lists.map(
 function cloudActions(t){return `<div class="card-actions"><button class="small" data-cloudplay="${safe(t.id)}">▶ Ouvir</button><button class="small" data-cloudfav="${safe(t.id)}" aria-label="${isCloudFavorite(t.id)?'Retirar dos':'Adicionar aos'} favoritos">${isCloudFavorite(t.id)?'♥ Curtida':'♡ Curtir'}</button><button class="small" data-add-playlist="${safe(t.id)}">＋ Playlist</button><button class="small" data-download="${safe(t.id)}">↓ Baixar</button></div>`}
 function render(){
   activeAlbumName=null;
-  const q=$('search').value.toLowerCase();
+  const q=$('search').value.trim().toLowerCase();
   // A área de playlists mostra somente downloads feitos pelo próprio VYBE (cloudId).
   const downloaded=tracks.filter(t=>t.cloudId);
   $('tracks')?.replaceChildren();
-  const matches=cloudTracks.filter(t=>`${t.titulo} ${t.artista||''} ${t.album_nome||''}`.toLowerCase().includes(q));
+  const matches=q?cloudTracks.filter(t=>`${t.titulo} ${t.artista||''} ${t.album_nome||''}`.toLowerCase().includes(q)):cloudTracks;
   const albumNames=[...new Set(matches.map(t=>(t.album_nome||'').trim()).filter(Boolean))];
-  $('cloudAlbums').innerHTML=albumNames.map(name=>{const songs=matches.filter(t=>(t.album_nome||'').trim()===name);const cover=songs.find(t=>t.capa_url)?.capa_url;return `<article class="card album-card"><div class="album-cover-open" data-open-album="${safe(name)}" role="button" tabindex="0" aria-label="Abrir álbum ${safe(name)}">${coverMarkup(cover,'▤')}</div><div class="track-title">${safe(name)}</div><div class="card-actions"><button class="small play" type="button" aria-label="Reproduzir álbum ${safe(name)}" title="Reproduzir álbum" data-play-album="${safe(name)}">▶</button></div></article>`}).join('');
+  const totalAlbums=albumNames.length;
+  const totalPages=Math.max(1,Math.ceil(totalAlbums/ALBUMS_PER_PAGE));
+  if(albumPage>totalPages)albumPage=totalPages;
+  if(albumPage<1)albumPage=1;
+  const pageAlbums=q?albumNames:albumNames.slice((albumPage-1)*ALBUMS_PER_PAGE,albumPage*ALBUMS_PER_PAGE);
+  $('cloudAlbums').innerHTML=pageAlbums.map(name=>{const songs=matches.filter(t=>(t.album_nome||'').trim()===name);const cover=songs.find(t=>t.capa_url)?.capa_url;return `<article class="card album-card"><div class="album-cover-open" data-open-album="${safe(name)}" role="button" tabindex="0" aria-label="Abrir álbum ${safe(name)}">${coverMarkup(cover,'▤')}</div><div class="track-title" title="${safe(name)}">${safe(name)}</div><div class="card-actions"><button class="small play" type="button" aria-label="Reproduzir álbum ${safe(name)}" title="Reproduzir álbum" data-play-album="${safe(name)}">▶</button></div></article>`}).join('');
   $('cloudAlbumsEmpty').classList.toggle('hidden',albumNames.length>0);
-  const visibleCloud=matches.filter(t=>!String(t.album_nome||'').trim());
-  $('cloudTracks').style.display='none';$('momento').style.display='none';$('cloudTracks').classList.remove('album-track-list');
-  $('cloudTracks').innerHTML=visibleCloud.map(t=>`<article class="card">${coverMarkup(t.capa_url)}<div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');
-  $('cloudEmpty').classList.toggle('hidden',visibleCloud.length>0);
+  const pagination=$('albumPagination');
+  if(q||totalAlbums<=ALBUMS_PER_PAGE){pagination.innerHTML='';pagination.style.display='none';}
+  else{
+    const start=(albumPage-1)*ALBUMS_PER_PAGE+1,end=Math.min(albumPage*ALBUMS_PER_PAGE,totalAlbums);
+    pagination.style.display='flex';
+    pagination.innerHTML=`<span>Mostrando ${start}–${end} de ${totalAlbums} álbuns</span><div class="album-page-actions"><button class="small" data-album-page="prev" ${albumPage===1?'disabled':''}>← Anterior</button><span>Página ${albumPage} de ${totalPages}</span><button class="small" data-album-page="next" ${albumPage===totalPages?'disabled':''}>Próxima →</button></div>`;
+    pagination.querySelectorAll('[data-album-page]').forEach(button=>button.onclick=()=>{albumPage+=button.dataset.albumPage==='next'?1:-1;render();document.getElementById('albuns').scrollIntoView({behavior:'smooth',block:'start'});});
+  }
+  const resultsHead=$('searchResultsHead');
+  const visibleCloud=q?matches:matches.filter(t=>!String(t.album_nome||'').trim());
+  $('cloudTracks').style.display=q&&visibleCloud.length?'flex':'none';$('momento').style.display='none';$('cloudTracks').classList.remove('album-track-list');$('cloudTracks').classList.toggle('search-track-results',!!q);
+  resultsHead.style.display=q?'flex':'none';$('searchResultsCount').textContent=q?`${visibleCloud.length} faixa(s) encontrada(s)`:'';
+  $('cloudTracks').innerHTML=visibleCloud.map(t=>q?`<article class="card album-track-row">${coverMarkup(t.capa_url)}<div style="min-width:0"><div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}${t.album_nome?' · '+safe(t.album_nome):' · Música avulsa'}</div></div>${cloudActions(t)}</article>`:`<article class="card">${coverMarkup(t.capa_url)}<div class="track-title" title="${safe(t.titulo)}">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')}</div>${cloudActions(t)}</article>`).join('');
+  $('cloudEmpty').textContent=q?'Nenhuma música ou álbum encontrado para essa pesquisa.':'Nenhuma música avulsa disponível no momento.';
+  $('cloudEmpty').style.display=q&&matches.length===0?'block':'none';
+  $('cloudEmpty').classList.toggle('hidden',q?matches.length>0:visibleCloud.length>0);
   renderPlaylists(downloaded);
   renderOfflineMusic(downloaded);
   document.querySelectorAll('[data-open-album]').forEach(b=>{const open= e=>{e.preventDefault();e.stopPropagation();renderAlbumView(b.dataset.openAlbum);};b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){open(e);}};});
@@ -958,6 +986,12 @@ document.querySelectorAll('.vybe-sidebar .side-link[data-library-nav]').forEach(
     openLibraryCollection(which);return;
   }
   $('favoriteCollectionView').classList.add('hidden');$('offlineCollectionView').classList.add('hidden');$('libraryCollections').classList.remove('hidden');
+  if(which==='albums'){
+    if($('search').value){$('search').value='';render();}
+    const target=$('albuns');
+    requestAnimationFrame(()=>{if(target){const top=target.getBoundingClientRect().top+window.pageYOffset-(window.innerWidth<=650?78:20);window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}});
+    return;
+  }
   const target=$('playlists');const heading=target?.previousElementSibling;
   requestAnimationFrame(()=>{const el=heading||target;if(el){const top=el.getBoundingClientRect().top+window.pageYOffset-(window.innerWidth<=650?78:20);window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}});
 }));
@@ -993,12 +1027,17 @@ async function syncFavoriteDownloads(){
   finally{favoriteSyncRunning=false;}
 }
 async function loadCloudCatalog(force=false){
-  const cacheKey='vybe-cloud-catalog-v2';
+  const cacheKey='vybe-cloud-catalog-v3';
   if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000){syncFavoriteDownloads();return;}}}catch(_){}}
   try{
     // Busca apenas metadados: os arquivos de áudio nunca são baixados na abertura.
-    const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc&limit=300');
-    const catalog=Array.isArray(rows)?rows:[];
+    const catalog=[];
+    for(let offset=0;;offset+=1000){
+      const page=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc',{headers:{Range:`${offset}-${offset+999}`}});
+      const rows=Array.isArray(page)?page:[];
+      catalog.push(...rows);
+      if(rows.length<1000)break;
+    }
     const paths=[...new Set(catalog.map(t=>t.capa_path).filter(Boolean))];
     await Promise.all(paths.map(async path=>{try{const url=await signedCoverUrl(path);catalog.forEach(t=>{if(t.capa_path===path)t.capa_url=url;});}catch(_){}}));
     cloudTracks=catalog;
@@ -1188,8 +1227,9 @@ async function importFiles(files){if(!userProfile?.ativo){showAuth();$('status')
 async function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('Não foi possível ler o áudio salvo.'));reader.readAsDataURL(blob)})}
 async function play(id){
   if(!userProfile?.ativo){showAuth();$('status').textContent='Entre na sua conta para ouvir.';return}
-  if(appAllowed!==true){$('status').textContent='Acesso não liberado. Conecte-se à internet para validar o acesso.';return}
   const t=tracks.find(x=>x.id===id);if(!t)return;
+  const isSavedCloudTrack=!!(t.cloudId&&t.file&&t.file.size>0&&(!t.ownerId||t.ownerId===playlistOwner()));
+  if(appAllowed!==true&&!(isSavedCloudTrack&&!navigator.onLine)){$('status').textContent='Acesso não liberado. Conecte-se à internet para validar o acesso.';return}
   try{
     if(!t.file || typeof t.file.size!=='number' || t.file.size===0)throw new Error('O arquivo de áudio não está salvo corretamente neste aparelho. Baixe ou importe a música novamente com internet.');
     if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
@@ -1214,7 +1254,7 @@ $('refreshAppBtn').onclick=async()=>{
   catch(e){$('status').textContent='Não foi possível atualizar: '+e.message;}
   finally{$('refreshAppBtn').disabled=false;$('refreshAppBtn').textContent='↻ Atualizar';}
 };
-$('search').oninput=render;
+$('search').oninput=()=>{albumPage=1;render();};
 $('createPlaylistBtn').onclick=()=>{if(!userProfile?.ativo){showAuth();$('status').textContent='Entre na sua conta para criar playlists.';return}const name=prompt('Qual será o título da sua playlist?');if(!name?.trim())return;const lists=getPlaylists();lists.push({id:crypto.randomUUID(),name:name.trim(),ids:[]});savePlaylists(lists);render();$('status').textContent='Playlist criada. Use ＋ Playlist nas músicas para adicionar faixas.'};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('toggle').onclick=()=>{if(appAllowed!==true)return;if(!currentId){if(tracks[0])play(tracks[0].id);return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ';$('status').textContent='Reproduzindo'}else{audio.pause();$('toggle').textContent='▶';$('status').textContent='Pausado'}};

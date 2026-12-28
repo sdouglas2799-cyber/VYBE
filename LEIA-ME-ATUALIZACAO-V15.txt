@@ -1,0 +1,18 @@
+VYBE V15 — BUSCA GERAL E PAGINAÇÃO DE ÁLBUNS
+
+MELHORIAS INCLUÍDAS
+1. A biblioteca de álbuns passa a exibir 10 álbuns por página, com navegação Anterior/Próxima e numeração de páginas.
+2. A paginação segue a ordem do catálogo recebido do Supabase (mais recentes primeiro), sem alterar os registros.
+3. A busca passa a consultar título da música, artista e nome do álbum em todo o catálogo carregado.
+4. Ao pesquisar, são exibidos os álbuns correspondentes e também todas as faixas encontradas em lista vertical, com Ouvir, Curtir, Playlist e Baixar.
+5. Ao limpar a pesquisa, a listagem retorna à paginação normal de 10 álbuns por página.
+6. O carregamento do catálogo continua buscando apenas metadados e capas; não baixa os áudios automaticamente.
+7. Cache do catálogo e cache do Service Worker foram atualizados para disponibilizar a nova interface.
+
+INSTALAÇÃO
+- Substitua os arquivos da versão hospedada pelos arquivos desta pasta, mantendo as configurações do projeto.
+- Não é necessário executar SQL: esta atualização altera somente a interface e o carregamento/listagem do catálogo.
+- Após publicar, feche e abra o VYBE ou use Atualizar para carregar a nova versão.
+
+OBSERVAÇÃO
+A busca e a paginação dependem dos registros ativos existentes na tabela vybe_musicas do Supabase. Nenhum álbum ou áudio é criado, removido ou alterado por esta atualização.

@@ -1,0 +1,15 @@
+VYBE V17 — padronização dos controles de músicas nas coleções
+
+1. Playlists: as faixas abertas dentro de uma playlist mantêm o conjunto de ações Ouvir, Curtir, Playlist e Baixar.
+2. Músicas curtidas: as faixas usam o mesmo padrão visual e os mesmos controles, com atualização do estado de curtida.
+3. Músicas offline: cada faixa agora apresenta Ouvir, Curtir, Playlist e Remover download. A reprodução continua usando o arquivo baixado no aparelho.
+4. Layout: a coluna de ações foi ampliada, os botões ficam alinhados em coluna e os textos não quebram palavra por palavra. Ajustes responsivos para celular e computador.
+5. Preservação: mantidos os recursos da V16, incluindo sincronização, modo aleatório, estrutura de biblioteca, cores e integração Supabase.
+
+Teste sugerido:
+- Abrir uma playlist e conferir os quatro controles de cada música.
+- Abrir Minhas curtidas e conferir os quatro controles.
+- Abrir Músicas offline, tocar uma faixa sem internet, curtir, adicionar a uma playlist e remover um download.
+- Conferir a visualização em computador e celular.
+
+A atualização do cache do PWA foi incrementada para que a nova interface seja carregada.

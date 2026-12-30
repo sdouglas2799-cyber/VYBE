@@ -1,0 +1,17 @@
+VYBE V18 — organização de músicas em playlists
+
+1. O botão Playlist agora abre uma janela visual, sem usar caixas de prompt do navegador.
+2. A janela reconhece e lista todas as playlists já criadas para a conta/dispositivo.
+3. É possível marcar uma ou mais playlists existentes e adicionar a música selecionada.
+4. O sistema informa quando a música já está em uma playlist, evitando duplicações.
+5. É possível criar uma nova playlist e adicionar a música nela no mesmo fluxo.
+6. O botão Criar playlist também usa a mesma janela, permitindo criar uma coleção sem escolher uma faixa.
+7. As músicas dentro de Playlists e Músicas curtidas continuam com o mesmo conjunto de ações: Ouvir, Curtir, Playlist e Baixar.
+8. Mantidos os dados e a sincronização existentes de playlists e favoritos. O cache PWA foi atualizado para carregar a nova versão.
+
+TESTES:
+- Em uma música de álbum, busca, curtidas e offline, tocar em Playlist e confirmar se as playlists existentes aparecem.
+- Marcar uma playlist existente e adicionar; abrir a playlist para verificar a faixa.
+- Criar uma nova playlist pelo mesmo painel e confirmar que a faixa aparece nela.
+- Clicar em Criar playlist no início e criar uma playlist vazia.
+- Repetir no celular e no computador.

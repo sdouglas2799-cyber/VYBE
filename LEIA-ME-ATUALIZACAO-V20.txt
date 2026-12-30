@@ -1,0 +1,6 @@
+VYBE V20 — Ajuste visual das coleções
+Base: V18 enviada. Mantidos estilos, funções e dados existentes.
+Playlists: capa e informações à esquerda; ações à direita.
+Curtidas e faixas de playlists: ações alinhadas à direita.
+Layout adaptado para telas menores. Cache PWA atualizado.
+Publique os arquivos da pasta VYBE.

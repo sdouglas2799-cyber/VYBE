@@ -1,0 +1,10 @@
+VYBE V16 — melhorias de reprodução, sincronização e organização
+
+1. Modo aleatório: botão 🔀 no player. Ativa/desativa reprodução aleatória para a fila atual e guarda a preferência no aparelho/conta de navegador.
+2. Sincronização: playlists e curtidas sincronizam com a conta Supabase já autenticada. A primeira entrada migra dados locais; nas entradas seguintes, os dados remotos prevalecem, permitindo que exclusões e alterações feitas em outro aparelho sejam refletidas.
+3. Desempenho: mantém o cache de catálogo já existente, carrega capas com lazy loading e continua sem baixar os arquivos de áudio durante a abertura.
+4. Organização: álbuns, playlists, coleções de curtidas e músicas offline e suas faixas abertas passam a usar listas verticais, expandindo para baixo em desktop e celular.
+
+IMPORTANTE: a sincronização depende das tabelas vybe_playlists e vybe_favoritas já criadas no Supabase. Se ainda não executou a etapa SQL correspondente, execute SQL_etapa1_etapa2.sql (ou SQL_VYBE_DOIS_PLANOS_E_SINCRONIZACAO.sql) no SQL Editor do Supabase. Não execute novamente se as tabelas e políticas já estiverem configuradas.
+
+Observação: arquivos de áudio baixados continuam armazenados localmente em cada dispositivo, por segurança e economia de dados. As listas, nomes de playlists e curtidas sincronizam entre dispositivos; o download offline de cada faixa deve ser feito em cada aparelho.

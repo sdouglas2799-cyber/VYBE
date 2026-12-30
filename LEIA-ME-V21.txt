@@ -1,0 +1,4 @@
+VYBE V21 - Padrao de acoes em curtidas e playlists
+Botoes empilhados a direita; Ouvir em destaque roxo nas faixas.
+Mantidos os dados e funcionalidades existentes. Cache PWA atualizado.
+Teste no navegador apos publicar.

@@ -647,7 +647,7 @@ async function sendPlanRequest(){
 async function loadAdminRequests(){
   const host=$('adminRequests');host.innerHTML='<p class="notice">Carregando solicitações...</p>';
   try{
-    const rows=await supabaseRequest('/rest/v1/vybe_solicitacoes?select=id,usuario_id,nome,email,plano_atual,plano_solicitado,mensagem,status,criado_em&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});
+    const rows=await supabaseRequest('/rest/v1/vybe_solicitacoes?select=id,usuario_id,nome,email,plano_atual,plano_solicitado,mensagem,status,criado_em&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});
     if(!rows.length){host.innerHTML='<p class="notice">Nenhuma solicitação registrada.</p>';return;}
     host.innerHTML=rows.map(r=>{
       const email=safe(r.email||'Sem e-mail');
@@ -688,7 +688,7 @@ async function resolvePlanRequest(id,approve){
 }
 async function loadAdminUsers(){
  const host=$('adminUsers');host.innerHTML='<p class="notice">Carregando usuários...</p>';
- try{const rows=await supabaseRequest('/rest/v1/vybe_usuarios?select=id,nome,email,plano,ativo,inicio_plano,fim_plano&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});
+ try{const rows=await supabaseRequest('/rest/v1/vybe_usuarios?select=id,nome,email,plano,ativo,inicio_plano,fim_plano&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});
  const users=Array.isArray(rows)?[...new Map(rows.map(u=>[u.id,u])).values()]:[];
  $('paymentUser').innerHTML='<option value="">Selecione o usuário</option>'+users.map(u=>`<option value="${safe(u.id)}">${safe(u.nome)} · ${safe(u.email)}</option>`).join('');
  if(!users.length){host.innerHTML='<p class="notice">Nenhum usuário encontrado.</p>';return}
@@ -697,13 +697,13 @@ async function loadAdminUsers(){
  host.querySelectorAll('[data-toggle-user]').forEach(b=>b.onclick=async()=>{const id=b.dataset.toggleUser,active=b.dataset.active!=='true';const sel=host.querySelector(`[data-user-plan="${id}"]`);try{await supabaseRequest('/rest/v1/rpc/admin_atualizar_usuario_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_usuario_id:id,p_plano:sel.value,p_ativo:active})});await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro: '+e.message}});
  }catch(e){host.innerHTML='<p class="notice">Falha ao carregar usuários: '+safe(e.message)+'</p>'}
 }
-async function loadAdminPayments(){const host=$('adminPayments');try{const rows=await supabaseRequest('/rest/v1/vybe_pagamentos?select=id,usuario_email,plano,valor,status,referencia,criado_em&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});if(!rows.length){host.innerHTML='<p class="notice">Nenhum pagamento registrado.</p>';return}host.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Usuário</th><th>Plano / valor</th><th>Status</th><th>Referência</th><th>Ação</th></tr></thead><tbody>'+rows.map(p=>`<tr><td>${safe(p.usuario_email)}</td><td>${planLabel(p.plano)}<br>R$ ${Number(p.valor).toFixed(2).replace('.',',')}</td><td>${safe(p.status)}</td><td>${safe(p.referencia||'—')}</td><td><select data-payment-status="${p.id}"><option ${p.status==='pendente'?'selected':''}>pendente</option><option ${p.status==='pago'?'selected':''}>pago</option><option ${p.status==='vencido'?'selected':''}>vencido</option><option ${p.status==='cancelado'?'selected':''}>cancelado</option></select><button data-save-payment="${p.id}">Salvar</button> <button data-delete-payment="${p.id}" class="danger">Apagar</button></td></tr>`).join('')+'</tbody></table></div>';host.querySelectorAll('[data-delete-payment]').forEach(b=>b.onclick=async()=>{const id=b.dataset.deletePayment;if(!confirm('Excluir este pagamento '+id+'? Esta ação não pode ser desfeita.'))return;try{await supabaseRequest('/rest/v1/rpc/admin_apagar_pagamento_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_id:Number(id)})});$('adminMessage').textContent='Pagamento excluído.';await loadAdminPayments();}catch(e){$('adminMessage').textContent='Não foi possível excluir: '+e.message}});host.querySelectorAll('[data-save-payment]').forEach(b=>b.onclick=async()=>{const id=b.dataset.savePayment,status=host.querySelector(`[data-payment-status="${id}"]`).value;try{if(status==='pago'){await supabaseRequest('/rest/v1/rpc/admin_confirmar_pagamento_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_pagamento_id:Number(id)})});}else{await supabaseRequest('/rest/v1/vybe_pagamentos?id=eq.'+id,{method:'PATCH',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({status,pago_em:null})});}await loadAdminPayments();await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro no pagamento: '+e.message}})}catch(e){host.innerHTML='<p class="notice">Falha ao carregar pagamentos: '+safe(e.message)+'</p>'}}
+async function loadAdminPayments(){const host=$('adminPayments');try{const rows=await supabaseRequest('/rest/v1/vybe_pagamentos?select=id,usuario_email,plano,valor,status,referencia,criado_em&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});if(!rows.length){host.innerHTML='<p class="notice">Nenhum pagamento registrado.</p>';return}host.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Usuário</th><th>Plano / valor</th><th>Status</th><th>Referência</th><th>Ação</th></tr></thead><tbody>'+rows.map(p=>`<tr><td>${safe(p.usuario_email)}</td><td>${planLabel(p.plano)}<br>R$ ${Number(p.valor).toFixed(2).replace('.',',')}</td><td>${safe(p.status)}</td><td>${safe(p.referencia||'—')}</td><td><select data-payment-status="${p.id}"><option ${p.status==='pendente'?'selected':''}>pendente</option><option ${p.status==='pago'?'selected':''}>pago</option><option ${p.status==='vencido'?'selected':''}>vencido</option><option ${p.status==='cancelado'?'selected':''}>cancelado</option></select><button data-save-payment="${p.id}">Salvar</button> <button data-delete-payment="${p.id}" class="danger">Apagar</button></td></tr>`).join('')+'</tbody></table></div>';host.querySelectorAll('[data-delete-payment]').forEach(b=>b.onclick=async()=>{const id=b.dataset.deletePayment;if(!confirm('Excluir este pagamento '+id+'? Esta ação não pode ser desfeita.'))return;try{await supabaseRequest('/rest/v1/rpc/admin_apagar_pagamento_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_id:Number(id)})});$('adminMessage').textContent='Pagamento excluído.';await loadAdminPayments();}catch(e){$('adminMessage').textContent='Não foi possível excluir: '+e.message}});host.querySelectorAll('[data-save-payment]').forEach(b=>b.onclick=async()=>{const id=b.dataset.savePayment,status=host.querySelector(`[data-payment-status="${id}"]`).value;try{if(status==='pago'){await supabaseRequest('/rest/v1/rpc/admin_confirmar_pagamento_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_pagamento_id:Number(id)})});}else{await supabaseRequest('/rest/v1/vybe_pagamentos?id=eq.'+id,{method:'PATCH',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({status,pago_em:null})});}await loadAdminPayments();await loadAdminUsers()}catch(e){$('adminMessage').textContent='Erro no pagamento: '+e.message}})}catch(e){host.innerHTML='<p class="notice">Falha ao carregar pagamentos: '+safe(e.message)+'</p>'}}
 async function addAdminPayment(){const uid=$('paymentUser').value;if(!uid){$('adminMessage').textContent='Selecione um usuário.';return}try{const users=await supabaseRequest('/rest/v1/vybe_usuarios?select=id,email&id=eq.'+encodeURIComponent(uid),{headers:authHeaders(adminSession.access_token)});const u=users[0];if(!u)throw new Error('Usuário não encontrado.');const plano=$('paymentPlan').value,valor=10;await supabaseRequest('/rest/v1/vybe_pagamentos',{method:'POST',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({usuario_id:uid,usuario_email:u.email,plano,valor,status:'pendente',referencia:$('paymentReference').value.trim()})});$('paymentReference').value='';await loadAdminPayments();$('adminMessage').textContent='Pagamento registrado como pendente.'}catch(e){$('adminMessage').textContent='Não foi possível registrar: '+e.message}}
-async function loadAdminMessages(){const host=$('adminMessages');try{const rows=await supabaseRequest('/rest/v1/vybe_mensagens?select=id,nome,email,assunto,mensagem,status,criado_em&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});host.innerHTML=rows.length?rows.map(m=>`<article class="message-item"><b>${safe(m.assunto)}</b><p>${safe(m.nome)} · ${safe(m.email)}</p><p>${safe(m.mensagem)}</p><small>${safe(m.status)} · ${new Date(m.criado_em).toLocaleString('pt-BR')}</small><div><button data-message-done="${m.id}">Marcar como respondida</button> ${m.status==='respondida'?`<button class="danger" data-message-delete="${m.id}">Apagar mensagem</button>`:''}</div></article>`).join(''):'<p class="notice">Nenhuma mensagem recebida.</p>';host.querySelectorAll('[data-message-done]').forEach(b=>b.onclick=async()=>{await supabaseRequest('/rest/v1/vybe_mensagens?id=eq.'+b.dataset.messageDone,{method:'PATCH',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({status:'respondida'})});loadAdminMessages()});host.querySelectorAll('[data-message-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta mensagem respondida?'))return;b.disabled=true;try{await supabaseRequest('/rest/v1/rpc/admin_apagar_mensagem_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_id:Number(b.dataset.messageDelete)})});await loadAdminMessages();$('adminMessage').textContent='Mensagem apagada.';}catch(e){b.disabled=false;$('adminMessage').textContent='Erro ao apagar mensagem: '+e.message;}})}catch(e){host.innerHTML='<p class="notice">Falha ao carregar mensagens: '+safe(e.message)+'</p>'}}
+async function loadAdminMessages(){const host=$('adminMessages');try{const rows=await supabaseRequest('/rest/v1/vybe_mensagens?select=id,nome,email,assunto,mensagem,status,criado_em&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});host.innerHTML=rows.length?rows.map(m=>`<article class="message-item"><b>${safe(m.assunto)}</b><p>${safe(m.nome)} · ${safe(m.email)}</p><p>${safe(m.mensagem)}</p><small>${safe(m.status)} · ${new Date(m.criado_em).toLocaleString('pt-BR')}</small><div><button data-message-done="${m.id}">Marcar como respondida</button> ${m.status==='respondida'?`<button class="danger" data-message-delete="${m.id}">Apagar mensagem</button>`:''}</div></article>`).join(''):'<p class="notice">Nenhuma mensagem recebida.</p>';host.querySelectorAll('[data-message-done]').forEach(b=>b.onclick=async()=>{await supabaseRequest('/rest/v1/vybe_mensagens?id=eq.'+b.dataset.messageDone,{method:'PATCH',headers:{...authHeaders(adminSession.access_token),Prefer:'return=minimal'},body:JSON.stringify({status:'respondida'})});loadAdminMessages()});host.querySelectorAll('[data-message-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta mensagem respondida?'))return;b.disabled=true;try{await supabaseRequest('/rest/v1/rpc/admin_apagar_mensagem_vybe',{method:'POST',headers:authHeaders(adminSession.access_token),body:JSON.stringify({p_id:Number(b.dataset.messageDelete)})});await loadAdminMessages();$('adminMessage').textContent='Mensagem apagada.';}catch(e){b.disabled=false;$('adminMessage').textContent='Erro ao apagar mensagem: '+e.message;}})}catch(e){host.innerHTML='<p class="notice">Falha ao carregar mensagens: '+safe(e.message)+'</p>'}}
 async function loadAdminShares(){
   const host=$('adminShares');
   try{
-    const rows=await supabaseRequest('/rest/v1/vybe_compartilhamentos?select=id,titular_email,amigo_email,status,criado_em&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});
+    const rows=await supabaseRequest('/rest/v1/vybe_compartilhamentos?select=id,titular_email,amigo_email,status,criado_em&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});
     if(!rows.length){host.innerHTML='<p class="notice">Nenhum compartilhamento registrado.</p>';return;}
     host.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Titular</th><th>E-mail convidado</th><th>Status</th><th>Data</th><th>Ação</th></tr></thead><tbody>'+rows.map(s=>{
       const ativo=String(s.status||'').toLowerCase()==='ativo';
@@ -762,7 +762,7 @@ async function coverAsOfflineData(url){if(!url)return null;try{const r=await fet
 async function signedCoverUrl(path){if(!path)return null;const cached=coverUrlCache.get(path);if(cached&&cached.expires>Date.now())return cached.url;const result=await supabaseRequest('/storage/v1/object/sign/Musicas/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:authHeaders(userSession?.access_token||''),body:JSON.stringify({expiresIn:3600})});const url=result?.signedURL||result?.signedUrl;if(!url)return null;const full=url.startsWith('http')?url:SUPABASE_URL+'/storage/v1'+(url.startsWith('/')?url:'/'+url);coverUrlCache.set(path,{url:full,expires:Date.now()+3500000});return full;}
 let activeAlbumName=null;
 function refreshCurrentLibraryView(){if(activeAlbumName){renderAlbumView(activeAlbumName);}else if(activePlaylistViewId){openPlaylist(activePlaylistViewId,tracks);}else{render();}}
-function cloudFavoriteIds(){try{const key='vybe-cloud-favorites:'+playlistOwner();let saved=localStorage.getItem(key);if(saved===null){saved=localStorage.getItem('vybe-cloud-favorites')||'[]';localStorage.setItem(key,saved)}return JSON.parse(saved)}catch(_){return []}}
+function cloudFavoriteIds(){try{const key='vybe-cloud-favorites:'+playlistOwner();let saved=localStorage.getItem(key);if(saved===null){saved='[]';localStorage.setItem(key,saved)}return JSON.parse(saved)}catch(_){return []}}
 function playlistOwner(){return userSession?.user?.id||'visitante'}
 function isCloudFavorite(id){return cloudFavoriteIds().includes(String(id))}
 async function syncCloudFavorites(ids){
@@ -978,7 +978,7 @@ function offlineTrackActions(t){
   const favorite=isCloudFavorite(cloudId);
   return `<div class="card-actions"><button class="small play" data-offline-play="${safe(t.id)}">▶ Ouvir</button><button class="small" data-cloudfav="${safe(cloudId)}">${favorite?'♥ Curtido':'♡ Curtir'}</button><button class="small" data-add-playlist="${safe(cloudId)}">＋ Playlist</button><button class="small" data-offline-remove="${safe(t.id)}">↓ Remover download</button></div>`;
 }
-async function removeLibraryDownload(id){const removed=tracks.find(t=>String(t.id)===String(id));await deleteTrack(id);if(removed?.cloudId){let fs=[];try{fs=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){};fs=fs.filter(f=>!f.ids?.includes(String(removed.cloudId)));localStorage.setItem(offlineAlbumStoreKey(),JSON.stringify(fs));}tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);else render();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Download removido deste dispositivo.';}
+async function removeLibraryDownload(id){const removed=tracks.find(t=>String(t.id)===String(id));await deleteTrack(id);if(removed?.cloudId){queueOfflineChange(removed.cloudId,false);setTimeout(()=>syncAccountOffline(),0);let fs=[];try{fs=JSON.parse(localStorage.getItem(offlineAlbumStoreKey())||'[]')}catch(_){};fs=fs.filter(f=>!f.ids?.includes(String(removed.cloudId)));localStorage.setItem(offlineAlbumStoreKey(),JSON.stringify(fs));}tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);else render();renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Download removido deste dispositivo.';}
 function bindOfflineTrackButtons(host,items){
   host.querySelectorAll('[data-offline-play]').forEach(b=>b.onclick=()=>{const local=items.find(t=>String(t.id)===String(b.dataset.offlinePlay));if(!local)return;playQueue=items.map(t=>String(t.cloudId));playQueueIndex=playQueue.indexOf(String(local.cloudId));playQueueCurrent();});
   host.querySelectorAll('[data-offline-remove]').forEach(b=>b.onclick=()=>removeLibraryDownload(b.dataset.offlineRemove));
@@ -987,7 +987,7 @@ function bindOfflineTrackButtons(host,items){
 }
 function renderOfflineMusic(downloaded,listOnly=false){
   const host=$('offlineMusicList'),empty=$('offlineMusicEmpty');
-  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner())).slice().sort((a,b)=>(Number(a.added)||0)-(Number(b.added)||0));
+  const items=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner())).slice().sort(compareAlbumTracks);
   if(listOnly){
     host.innerHTML=items.map(t=>`<article class="card collection-track-row">${coverMarkup(t.coverUrl||t.albumCover||t.capa_url)}<div><div class="track-title">${safe(t.name||'Música')}</div><div class="track-artist">${safe(t.artist||'Biblioteca VYBE')}</div></div>${offlineTrackActions(t)}</article>`).join('');
     empty.classList.toggle('hidden',items.length>0);
@@ -1020,8 +1020,8 @@ function renderPlaylists(downloaded){
     return `<article class="card playlist-card album-open" role="button" tabindex="0" data-open-playlist-card="${safe(p.id)}">${coverMarkup(cover,'♫')}<div class="playlist-info"><div class="track-title">${safe(p.name)}</div><div class="track-artist">${available.length} música(s) · ${offlineCount} offline</div></div><div class="card-actions"><button class="small" data-view-playlist="${safe(p.id)}">Abrir</button><button class="small play" data-play-playlist="${safe(p.id)}">▶ Play</button><button class="small" data-rename-playlist="${safe(p.id)}">Renomear</button><button class="small" data-delete-playlist="${safe(p.id)}">Excluir</button></div></article>`;
   }).join('');
   $('playlistEmpty').classList.toggle('hidden',lists.length>0);
-  const favCount=cloudFavoriteIds().filter(id=>cloudTracks.some(t=>String(t.id)===String(id))).length;
-  const offlineCount=(downloaded||[]).filter(t=>t.cloudId).length;
+  const favCount=cloudFavoriteIds().filter(id=>cloudTracks.some(t=>String(t.id)===String(id))||tracks.some(t=>String(t.cloudId)===String(id)&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner()))).length;
+  const offlineCount=(downloaded||[]).filter(t=>t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===playlistOwner())).length;
   $('libraryCollectionCards').innerHTML=`<article class="card collection-album-card" role="button" tabindex="0" data-open-collection="favorites"><div class="collection-symbol">♥</div><div class="track-title">♥ Curtidas</div><div class="track-artist">${favCount} música(s)</div><div class="track-artist">Abrir coleção →</div></article><article class="card collection-album-card" role="button" tabindex="0" data-open-collection="offline"><div class="collection-symbol">↓</div><div class="track-title">Músicas offline</div><div class="track-artist">${offlineCount} música(s)</div><div class="track-artist">Abrir coleção →</div></article>`;
   document.querySelectorAll('[data-open-collection]').forEach(card=>{const open=()=>openLibraryCollection(card.dataset.openCollection);card.onclick=open;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
   document.querySelectorAll('[data-open-playlist-card]').forEach(card=>{const open=()=>openPlaylist(card.dataset.openPlaylistCard,downloaded);card.onclick=e=>{if(e.target.closest('button'))return;open()};card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
@@ -1033,7 +1033,7 @@ function renderPlaylists(downloaded){
 function openLibraryCollection(which,scroll=true){
   $('libraryCollections').classList.add('hidden');$('favoriteCollectionView').classList.toggle('hidden',which!=='favorites');$('offlineCollectionView').classList.toggle('hidden',which!=='offline');
   if(which==='favorites'){
-    const ids=cloudFavoriteIds();const songs=ids.map(id=>cloudTracks.find(t=>String(t.id)===String(id))).filter(Boolean);
+    const ids=cloudFavoriteIds();const songs=ids.map(id=>cloudTracks.find(t=>String(t.id)===String(id))||(()=>{const t=tracks.find(x=>String(x.cloudId)===String(id)&&x.file?.size>0&&(!x.ownerId||x.ownerId===playlistOwner()));return t?{id:t.cloudId,titulo:t.name,artista:t.artist,capa_url:t.coverUrl||t.albumCover}:null})()).filter(Boolean).sort(compareAlbumTracks);
     $('favoriteMusicList').innerHTML=songs.map(t=>{const local=tracks.find(x=>String(x.cloudId)===String(t.id)&&x.file?.size>0&&(!x.ownerId||x.ownerId===playlistOwner()));return `<article class="card collection-track-row">${coverMarkup(local?.coverUrl||local?.albumCover||t.capa_url)}<div><div class="track-title">${safe(t.titulo)}</div><div class="track-artist">${safe(t.artista||'Artista desconhecido')} · ${local?'Disponível offline':'Somente online'}</div></div>${cloudActions(t)}</article>`}).join('');
     $('favoriteMusicEmpty').classList.toggle('hidden',songs.length>0);bindCloudButtons();$('favoriteMusicList').querySelectorAll('[data-cloudplay]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.cloudplay);playQueue=songs.map(x=>String(x.id));playQueueIndex=playQueue.indexOf(id);if(playQueueIndex>=0)playQueueCurrent();});
   }else{
@@ -1120,12 +1120,12 @@ async function syncFavoriteDownloads(){
 }
 async function loadCloudCatalog(force=false){
   const cacheKey='vybe-cloud-catalog-v3';
-  if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000){syncFavoriteDownloads();return;}}}catch(_){}}
+  if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.rows?.length){cloudTracks=cached.rows;$('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();if(Date.now()-cached.savedAt<300000){syncFavoriteDownloads();syncAccountOffline();return;}}}catch(_){}}
   try{
     // Busca apenas metadados: os arquivos de áudio nunca são baixados na abertura.
     const catalog=[];
     for(let offset=0;;offset+=1000){
-      const page=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc',{headers:{Range:`${offset}-${offset+999}`}});
+      const page=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,storage_path,album_nome,capa_path&ativo=eq.true&order=criado_em.desc,id.asc',{headers:{Range:`${offset}-${offset+999}`}});
       const rows=Array.isArray(page)?page:[];
       catalog.push(...rows);
       if(rows.length<1000)break;
@@ -1134,7 +1134,7 @@ async function loadCloudCatalog(force=false){
     await Promise.all(paths.map(async path=>{try{const url=await signedCoverUrl(path);catalog.forEach(t=>{if(t.capa_path===path)t.capa_url=url;});}catch(_){}}));
     cloudTracks=catalog;
     try{localStorage.setItem(cacheKey,JSON.stringify({rows:catalog,savedAt:Date.now()}));}catch(_){/* cache opcional */}
-    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();syncFavoriteDownloads();
+    $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();syncFavoriteDownloads();syncAccountOffline();
   }catch(e){$('cloudStatus').textContent='Não foi possível atualizar a nuvem';if(!cloudTracks.length)$('status').textContent='Catálogo: '+e.message;}
 }
 async function getCloudUrl(id){
@@ -1170,6 +1170,43 @@ function canUseOfflineDownloads(){
 }
 function offlineAlbumStoreKey(){return 'vybe-offline-albums:'+playlistOwner();}
 function offlineTrackId(id){return 'cloud-offline:'+playlistOwner()+':'+String(id);}
+// A seleção offline pertence à conta; os arquivos de áudio continuam locais.
+const offlineSyncKey=()=> 'vybe-offline-pending:'+playlistOwner();
+function offlinePending(){try{return JSON.parse(localStorage.getItem(offlineSyncKey())||'{}')}catch(_){return {}}}
+function queueOfflineChange(id, present){const q=offlinePending();q[String(id)]=present;localStorage.setItem(offlineSyncKey(),JSON.stringify(q));}
+let offlineSyncRunning=false;
+async function syncAccountOffline(){
+  if(offlineSyncRunning||!navigator.onLine||!userSession?.access_token||!userProfile?.ativo||appAllowed!==true)return;
+  const owner=playlistOwner(), token=userSession.access_token, uid=encodeURIComponent(owner), headers=authHeaders(token);
+  offlineSyncRunning=true;
+  try{
+    const base='/rest/v1/vybe_offline_tracks';
+    const q=offlinePending();
+    // Migração única dos downloads de catálogo deste aparelho.
+    const migration='vybe-offline-migrated:'+owner;
+    if(!localStorage.getItem(migration)){
+      for(const t of tracks)if(t.cloudId&&t.file?.size>0&&(!t.ownerId||t.ownerId===owner)&&!(String(t.cloudId) in q))q[String(t.cloudId)]=true;
+      localStorage.setItem(offlineSyncKey(),JSON.stringify(q));
+    }
+    for(const [id,present] of Object.entries(q)){
+      if(playlistOwner()!==owner)return;
+      if(present)await supabaseRequest(base+'?on_conflict=user_id,track_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:owner,track_id:id})});
+      else await supabaseRequest(base+'?user_id=eq.'+uid+'&track_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers});
+      const current=offlinePending();if(current[id]===present){delete current[id];localStorage.setItem(offlineSyncKey(),JSON.stringify(current));}
+    }
+    localStorage.setItem(migration,'1');
+    const rows=[];for(let offset=0;;offset+=1000){const page=await supabaseRequest(base+'?select=track_id&user_id=eq.'+uid+'&order=track_id.asc',{headers:{...headers,Range:offset+'-'+(offset+999)}});rows.push(...page);if(page.length<1000)break;}
+    if(playlistOwner()!==owner)return;
+    const ids=rows.map(r=>String(r.track_id));
+    localStorage.setItem('vybe-offline-account:'+owner,JSON.stringify(ids));
+    for(const id of ids){
+      if(playlistOwner()!==owner)return;
+      if(offlinePending()[id]===false)continue;
+      if(!tracks.some(t=>String(t.cloudId)===id&&t.file?.size>0&&(!t.ownerId||t.ownerId===owner)))await downloadCloud(id,{silent:true,fromSync:true});
+    }
+    tracks=await allTracks();if(!activeAlbumName&&!activePlaylistViewId)render();
+  }catch(e){console.warn('Sincronização offline da conta:',e.message)}finally{offlineSyncRunning=false;}
+}
 const activeDownloads=new Map();
 async function downloadCloud(id,options={}){
   id=String(id);
@@ -1189,6 +1226,7 @@ async function downloadCloud(id,options={}){
       if(!coverData&&t.capa_url)coverData=await coverAsOfflineData(t.capa_url);
       // ID determinístico por usuário e faixa: repetir o download substitui o arquivo, sem criar duplicatas.
       await saveTrack({id:offlineId,ownerId:playlistOwner(),name:t.titulo,artist:t.artista||'Biblioteca VYBE',file,favorite:false,added:Date.now(),cloudId:id,coverUrl:coverData||null,albumName:options.album?.name||t.album_nome||null,albumArtist:options.album?.artist||t.artista||null,albumCover:coverData||null});
+      if(!options.fromSync){queueOfflineChange(id,true);setTimeout(()=>syncAccountOffline(),0);}
       if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
       if(!options.silent){tracks=await allTracks();if(activeAlbumName)renderAlbumView(activeAlbumName);renderOfflineMusic(tracks.filter(x=>x.cloudId));$('status').textContent='Música salva offline neste aparelho.';}
       return {ok:true,id:offlineId,size:file.size};
@@ -1251,7 +1289,7 @@ async function uploadFolder(){
 }
 async function loadAdminCloudLibrary(){
  const host=$('adminCloudLibrary');if(!host||!adminSession?.access_token)return;
- try{const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,album_nome,storage_path,ativo&order=criado_em.desc',{headers:authHeaders(adminSession.access_token)});
+ try{const rows=await supabaseRequest('/rest/v1/vybe_musicas?select=id,titulo,artista,album_nome,storage_path,ativo&order=criado_em.desc,id.asc',{headers:authHeaders(adminSession.access_token)});
  if(!rows.length){
   host.innerHTML='<p class="notice">Nenhuma música cadastrada.</p>';
  }else{

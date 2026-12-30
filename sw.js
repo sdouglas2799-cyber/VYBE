@@ -1,4 +1,4 @@
-const CACHE='vybe-shell-v39-sync-conta';
+const CACHE='vybe-shell-v40-colecoes-rapidas';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./VYBE_icon.png','./VYBE_icon_180.png','./VYBE_icon_192.png','./VYBE_icon_512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));

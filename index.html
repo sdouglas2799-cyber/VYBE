@@ -1130,12 +1130,20 @@ async function loadCloudCatalog(force=false){
       catalog.push(...rows);
       if(rows.length<1000)break;
     }
+    // Renderizar o catálogo antes de resolver capas; limitar requisições em segundo plano.
     const paths=[...new Set(catalog.map(t=>t.capa_path).filter(Boolean))];
-    await Promise.all(paths.map(async path=>{try{const url=await signedCoverUrl(path);catalog.forEach(t=>{if(t.capa_path===path)t.capa_url=url;});}catch(_){}}));
     cloudTracks=catalog;
     try{localStorage.setItem(cacheKey,JSON.stringify({rows:catalog,savedAt:Date.now()}));}catch(_){/* cache opcional */}
     $('cloudStatus').textContent=cloudTracks.length+' músicas na nuvem';render();syncFavoriteDownloads();syncAccountOffline();
+    hydrateCatalogCovers(catalog,paths);
   }catch(e){$('cloudStatus').textContent='Não foi possível atualizar a nuvem';if(!cloudTracks.length)$('status').textContent='Catálogo: '+e.message;}
+}
+// Capas são opcionais: não bloquear a abertura da biblioteca.
+async function hydrateCatalogCovers(catalog,paths){
+  let cursor=0;
+  const worker=async()=>{while(cursor<paths.length&&cloudTracks===catalog){const path=paths[cursor++];try{const url=await signedCoverUrl(path);for(const t of catalog)if(t.capa_path===path)t.capa_url=url;}catch(_){}}};
+  await Promise.all(Array.from({length:Math.min(4,paths.length)},worker));
+  if(cloudTracks===catalog&&!activeAlbumName&&!activePlaylistViewId)render();
 }
 async function getCloudUrl(id){
   const key=String(id);if(cloudUrlPending.has(key))return cloudUrlPending.get(key);
@@ -1199,11 +1207,13 @@ async function syncAccountOffline(){
     if(playlistOwner()!==owner)return;
     const ids=rows.map(r=>String(r.track_id));
     localStorage.setItem('vybe-offline-account:'+owner,JSON.stringify(ids));
-    for(const id of ids){
-      if(playlistOwner()!==owner)return;
-      if(offlinePending()[id]===false)continue;
-      if(!tracks.some(t=>String(t.cloudId)===id&&t.file?.size>0&&(!t.ownerId||t.ownerId===owner)))await downloadCloud(id,{silent:true,fromSync:true});
-    }
+    // Baixar em segundo plano com concorrência limitada, sem bloquear a interface.
+    const present=new Set(tracks.filter(t=>t.file?.size>0&&(!t.ownerId||t.ownerId===owner)).map(t=>String(t.cloudId)));
+    const pending=offlinePending();
+    const missing=ids.filter(id=>!present.has(id)&&pending[id]!==false);
+    let cursor=0;
+    const worker=async()=>{while(cursor<missing.length&&playlistOwner()===owner){const id=missing[cursor++];await downloadCloud(id,{silent:true,fromSync:true});}};
+    await Promise.all(Array.from({length:Math.min(3,missing.length)},worker));
     tracks=await allTracks();if(!activeAlbumName&&!activePlaylistViewId)render();
   }catch(e){console.warn('Sincronização offline da conta:',e.message)}finally{offlineSyncRunning=false;}
 }
@@ -1223,7 +1233,7 @@ async function downloadCloud(id,options={}){
       const file=await response.blob();
       if(!file||!file.size)throw new Error('O arquivo recebido está vazio.');
       let coverData=options.album?.cover||null;
-      if(!coverData&&t.capa_url)coverData=await coverAsOfflineData(t.capa_url);
+      if(!coverData&&t.capa_url)coverData=t.capa_url; // Evita baixar a capa junto com cada áudio.
       // ID determinístico por usuário e faixa: repetir o download substitui o arquivo, sem criar duplicatas.
       await saveTrack({id:offlineId,ownerId:playlistOwner(),name:t.titulo,artist:t.artista||'Biblioteca VYBE',file,favorite:false,added:Date.now(),cloudId:id,coverUrl:coverData||null,albumName:options.album?.name||t.album_nome||null,albumArtist:options.album?.artist||t.artista||null,albumCover:coverData||null});
       if(!options.fromSync){queueOfflineChange(id,true);setTimeout(()=>syncAccountOffline(),0);}

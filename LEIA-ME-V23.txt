@@ -1,0 +1,6 @@
+VYBE V23 - Correcao administrativa
+1. Faca backup do banco e dos arquivos antes de atualizar.
+2. No Supabase, abra SQL Editor, New query, cole TODO o conteudo de SQL_V23_CORRECAO_ADMIN.sql e execute uma vez. Se houver erro, nao prossiga: guarde a mensagem.
+3. Publique os arquivos da pasta VYBE sobre a versao anterior, mantendo a configuracao do projeto.
+4. Reabra o app com internet e atualize a pagina. Teste com uma conta administradora.
+As funcoes renomeiam o nome do album no banco, sem mover os arquivos. Apagar pagamento remove o registro, mas nao altera automaticamente a validade do usuario. Mensagens so podem ser apagadas depois de marcadas como respondidas. A exclusao de pasta apaga musicas e arquivos correspondentes; confirme antes de usar. Nao foi possivel testar no seu Supabase.
